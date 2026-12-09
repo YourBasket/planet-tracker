@@ -1,4 +1,4 @@
-This is just a fun little vibe-coded made prompting Claude Opus 5.5.
+This is just a fun little vibe-coded project made prompting Claude Opus 5.5.
 
 # Planet Tracker
 
