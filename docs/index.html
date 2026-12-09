@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planets Overhead</title>
+<meta name="description" content="See where the planets are in your sky right now, with a compass that turns with your phone.">
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<style>
+  :root { --bg:#070b16; --panel:#0e1526; --text:#e6ecff; --dim:#7d89a8; --line:#24304d; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+         font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+         display:flex; flex-wrap:wrap; gap:28px; justify-content:center; align-items:center; padding:24px; }
+  body.day      { --bg:#0f2240; }
+  body.twilight { --bg:#121433; }
+  .chart { position:relative; width:min(88vw, 80vh, 560px); aspect-ratio:1; }
+  canvas { width:100%; height:100%; display:block; }
+  .side { width:min(88vw, 360px); }
+  h1 { font-size:1.5rem; margin:0 0 4px; letter-spacing:.02em; }
+  .where { color:#aab6d8; margin-bottom:2px; }
+  .cbtn { background:#2a3a66; color:var(--text); border:1px solid #3d5090; border-radius:999px;
+          padding:10px 18px; font:inherit; font-weight:600; margin:0 0 8px; cursor:pointer; }
+  .link { background:none; border:none; color:#8fb0ff; font:inherit; font-size:.85rem;
+          text-decoration:underline; cursor:pointer; padding:0 0 0 6px; }
+  .locform { background:var(--panel); border-radius:12px; padding:12px; margin:8px 0 14px; }
+  .locform .row { display:flex; gap:6px; flex-wrap:wrap; }
+  .locform input { flex:1 1 110px; min-width:0; background:#070b16; color:var(--text);
+          border:1px solid var(--line); border-radius:8px; padding:9px 10px; font:inherit; }
+  .cbtn.small { padding:8px 14px; margin:0; font-size:.9rem; }
+  .or { color:var(--dim); font-size:.8rem; margin:8px 0 6px; }
+  .facing { color:#ffd27a; min-height:1.2em; margin-bottom:12px; font-size:.95rem; }
+  .status { color:var(--dim); margin-bottom:18px; }
+  .status b { color:var(--text); font-weight:600; }
+  ul { list-style:none; padding:0; margin:0; }
+  li { display:flex; gap:12px; align-items:flex-start; padding:10px 12px; border-radius:10px;
+       background:var(--panel); margin-bottom:8px; }
+  li.down { opacity:.4; }
+  .dot { width:12px; height:12px; border-radius:50%; margin-top:5px; flex:none; }
+  .name { font-weight:600; }
+  .hint { color:var(--dim); font-size:.92rem; }
+  .note { color:var(--dim); font-size:.8rem; margin-top:14px; line-height:1.4; }
+  label { color:var(--dim); font-size:.9rem; display:flex; gap:6px; align-items:center; margin-bottom:12px; cursor:pointer; }
+</style>
+</head>
+<body>
+  <div class="chart"><canvas id="sky"></canvas></div>
+  <div class="side">
+    <h1>Planets Overhead</h1>
+    <div class="where"><span id="where">Finding your location…</span>
+      <button id="locBtn" class="link">change</button></div>
+    <form id="locForm" class="locform" hidden>
+      <button type="button" id="gpsBtn" class="cbtn small">Use my location</button>
+      <div class="or">or enter coordinates</div>
+      <div class="row">
+        <input id="latIn" inputmode="decimal" placeholder="Latitude (39.77)" aria-label="Latitude">
+        <input id="lonIn" inputmode="decimal" placeholder="Longitude (-86.16)" aria-label="Longitude">
+        <button type="submit" class="cbtn small">Set</button>
+      </div>
+      <div class="hint" id="locMsg"></div>
+    </form>
+    <div class="status" id="status">Loading…</div>
+    <button id="compassBtn" class="cbtn" hidden>Use phone compass</button>
+    <div class="facing" id="facing"></div>
+    <label><input type="checkbox" id="showAll"> show planets below the horizon</label>
+    <ul id="list"></ul>
+    <div class="note">This is a compass centered on you. Each line points in the direction to face;
+      the dot shows how high to look: center = straight overhead, edge = the horizon.
+      Hover or tap a planet in the list to highlight it.</div>
+  </div>
+<script>
+const canvas = document.getElementById('sky');
+const ctx = canvas.getContext('2d');
+const showAll = document.getElementById('showAll');
+let data = null;
+let highlight = null;   // planet name to emphasize on the compass
+
+// ---------- phone compass ----------
+let heading = 0;          // degrees the phone is facing (0 = North); 0 when compass is off
+let target = 0;           // latest raw reading, heading eases toward it
+let compassOn = false;
+let frameQueued = false;
+const compassBtn = document.getElementById('compassBtn');
+const facingEl = document.getElementById('facing');
+const DIRS = ['N','NE','E','SE','S','SW','W','NW'];
+
+function screenAngle() {
+  return (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+}
+
+function onOrientation(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') {          // iPhone / iPad
+    h = e.webkitCompassHeading;
+  } else if (e.absolute && typeof e.alpha === 'number') {    // Android
+    h = 360 - e.alpha;
+  }
+  if (h === null) return;
+  target = (h + screenAngle() + 360) % 360;
+  if (!frameQueued) { frameQueued = true; requestAnimationFrame(tick); }
+}
+
+function tick() {
+  frameQueued = false;
+  if (!compassOn) return;
+  // ease toward the new reading, going the short way around (359 -> 1 is +2, not -358)
+  const diff = ((target - heading + 540) % 360) - 180;
+  heading = (heading + diff * 0.25 + 360) % 360;
+  facingEl.textContent = `Facing ${DIRS[Math.round(heading / 45) % 8]} (${Math.round(heading)}°)`;
+  draw();
+  if (Math.abs(diff) > 0.5) { frameQueued = true; requestAnimationFrame(tick); }
+}
+
+async function startCompass() {
+  if (!window.isSecureContext) {
+    facingEl.textContent = 'Phone compass needs an https:// address.';
+    return;
+  }
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const res = await DeviceOrientationEvent.requestPermission();   // iPhone asks first
+      if (res !== 'granted') { facingEl.textContent = 'Motion access was denied.'; return; }
+    }
+  } catch (err) {
+    facingEl.textContent = 'Could not get motion access: ' + err.message; return;
+  }
+  compassOn = true;
+  compassBtn.textContent = 'Stop phone compass';
+  facingEl.textContent = 'Hold your phone flat…';
+  window.addEventListener('deviceorientationabsolute', onOrientation);
+  window.addEventListener('deviceorientation', onOrientation);
+  setTimeout(() => {
+    if (compassOn && facingEl.textContent === 'Hold your phone flat…')
+      facingEl.textContent = 'No compass reading — this device may not have a compass.';
+  }, 3000);
+}
+
+function stopCompass() {
+  compassOn = false;
+  window.removeEventListener('deviceorientationabsolute', onOrientation);
+  window.removeEventListener('deviceorientation', onOrientation);
+  heading = target = 0;
+  compassBtn.textContent = 'Use phone compass';
+  facingEl.textContent = '';
+  draw();
+}
+
+if ('DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches) {
+  compassBtn.hidden = false;
+}
+compassBtn.addEventListener('click', () => compassOn ? stopCompass() : startCompass());
+
+function resize() {
+  const s = canvas.clientWidth * (window.devicePixelRatio || 1);
+  canvas.width = canvas.height = s;
+  draw();
+}
+
+function toXY(alt, az, cx, cy, R) {
+  const r = R * (90 - alt) / 90;
+  const a = (az - heading) * Math.PI / 180;
+  return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+}
+
+function draw() {
+  if (!data) return;
+  const W = canvas.width, cx = W / 2, cy = W / 2, R = W * 0.37;
+  const css = getComputedStyle(document.body);
+  ctx.clearRect(0, 0, W, W);
+
+  // sky disc
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  const top = data.sky === 'daytime' ? '#2d5c9a' : data.sky === 'twilight' ? '#232a5c' : '#0b1430';
+  g.addColorStop(0, top); g.addColorStop(1, '#05080f');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+  // altitude rings at 30 and 60 degrees (faint)
+  ctx.strokeStyle = css.getPropertyValue('--line'); ctx.lineWidth = W / 500;
+  for (const alt of [30, 60]) {
+    ctx.beginPath(); ctx.arc(cx, cy, R * (90 - alt) / 90, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // compass bezel with degree ticks
+  ctx.strokeStyle = '#8f9cc4'; ctx.lineWidth = W / 300;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  for (let az = 0; az < 360; az += 5) {
+    const len = az % 90 === 0 ? 0.07 : az % 45 === 0 ? 0.05 : az % 15 === 0 ? 0.035 : 0.018;
+    const a = (az - heading) * Math.PI / 180;
+    ctx.lineWidth = az % 45 === 0 ? W / 350 : W / 700;
+    ctx.beginPath();
+    ctx.moveTo(cx + R * Math.sin(a), cy - R * Math.cos(a));
+    ctx.lineTo(cx + R * (1 + len) * Math.sin(a), cy - R * (1 + len) * Math.cos(a));
+    ctx.stroke();
+  }
+  // degree numbers every 30 degrees (skipping the N/E/S/W spots)
+  ctx.fillStyle = '#6c789a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `${W / 48}px system-ui, sans-serif`;
+  for (let az = 30; az < 360; az += 30) {
+    if (az % 90 === 0) continue;
+    const [x, y] = toXY(-14, az, cx, cy, R); ctx.fillText(az + '°', x, y);
+  }
+  // cardinal letters (N in red, like a real compass)
+  ctx.font = `700 ${W / 22}px system-ui, sans-serif`;
+  for (const [lbl, az] of [['N',0],['E',90],['S',180],['W',270]]) {
+    const [x, y] = toXY(-17, az, cx, cy, R);
+    ctx.fillStyle = lbl === 'N' ? '#ff5a4f' : '#dfe6ff'; ctx.fillText(lbl, x, y);
+  }
+  ctx.font = `600 ${W / 42}px system-ui, sans-serif`; ctx.fillStyle = '#8f9cc4';
+  for (const [lbl, az] of [['NE',45],['SE',135],['SW',225],['NW',315]]) {
+    const [x, y] = toXY(8, az, cx, cy, R); ctx.fillText(lbl, x, y);
+  }
+
+  // bearing lines: from you toward each visible planet
+  for (const p of data.planets) {
+    if (!p.up) continue;
+    const hot = !highlight || highlight === p.name;
+    const [x, y] = toXY(0, p.az, cx, cy, R);
+    ctx.strokeStyle = p.color; ctx.globalAlpha = hot ? (highlight ? 0.95 : 0.45) : 0.12;
+    ctx.lineWidth = highlight === p.name ? W / 220 : W / 450;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // you, in the middle
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(cx, cy, W / 140, 0, Math.PI * 2); ctx.fill();
+  ctx.font = `600 ${W / 44}px system-ui, sans-serif`; ctx.textAlign = 'center';
+  ctx.fillText('you', cx, cy + W / 34);
+
+  // when the phone compass is on: a fixed marker at the top = the way you're facing
+  if (compassOn) {
+    const t = W / 40, yTop = cy - R * 1.13;
+    ctx.fillStyle = '#ffd27a';
+    ctx.beginPath(); ctx.moveTo(cx, yTop + t * 1.4); ctx.lineTo(cx - t * 0.8, yTop); ctx.lineTo(cx + t * 0.8, yTop);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // sun (if up)
+  if (data.sun.alt > 0) {
+    const [x, y] = toXY(data.sun.alt, data.sun.az, cx, cy, R);
+    ctx.fillStyle = '#ffd23f'; ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = W / 30;
+    ctx.beginPath(); ctx.arc(x, y, W / 45, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  }
+
+  // planets
+  ctx.font = `600 ${W / 36}px system-ui, sans-serif`;
+  for (const p of data.planets) {
+    if (!p.up) continue;
+    ctx.globalAlpha = (!highlight || highlight === p.name) ? 1 : 0.3;
+    const [x, y] = toXY(p.alt, p.az, cx, cy, R);
+    const size = p.name === 'Moon' ? W / 40 : W / 70;
+    ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = W / 50;
+    ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#e6ecff'; ctx.textAlign = 'left';
+    ctx.fillText(p.name, x + size + W / 120, y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function renderList() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const items = data.planets.filter(p => p.up || showAll.checked);
+  if (!items.length) {
+    list.innerHTML = '<li><span class="hint">No planets above the horizon right now.</span></li>';
+    return;
+  }
+  for (const p of items) {
+    const li = document.createElement('li');
+    if (!p.up) li.className = 'down';
+    if (p.up) {
+      li.addEventListener('mouseenter', () => { highlight = p.name; draw(); });
+      li.addEventListener('mouseleave', () => { highlight = null; draw(); });
+      li.addEventListener('click', () => { highlight = highlight === p.name ? null : p.name; draw(); });
+      li.style.cursor = 'pointer';
+    }
+    li.innerHTML = `<span class="dot" style="background:${p.color}"></span>
+      <div><div class="name">${p.name}</div><div class="hint">${p.hint}</div></div>`;
+    list.appendChild(li);
+  }
+}
+
+// ---------- planet math (runs in your browser) ----------
+const BODIES = [
+  ['Moon','#e8e8e8'], ['Mercury','#b5a58f'], ['Venus','#f5e0a0'], ['Mars','#ff6b4a'],
+  ['Jupiter','#e9b77c'], ['Saturn','#f0d58a'], ['Uranus','#8fe3e8'], ['Neptune','#6f8cff'],
+];
+const DIR_LONG = ['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
+
+function heightWords(alt) {
+  if (alt < 15) return 'low, near the horizon';
+  if (alt < 45) return 'partway up the sky';
+  if (alt < 75) return 'high up';
+  return 'almost straight overhead';
+}
+
+function altaz(body, when, obs) {
+  const eq = Astronomy.Equator(body, when, obs, true, true);       // where it is, seen from you
+  const hor = Astronomy.Horizon(when, obs, eq.ra, eq.dec, 'normal'); // turn into altitude/azimuth
+  return { alt: hor.altitude, az: hor.azimuth };
+}
+
+function skyNow(loc) {
+  const when = new Date();
+  const obs = new Astronomy.Observer(loc.lat, loc.lon, 0);
+  const sun = altaz('Sun', when, obs);
+  const sky = sun.alt > 0 ? 'daytime' : sun.alt > -12 ? 'twilight' : 'dark';
+  const planets = BODIES.map(([name, color]) => {
+    const { alt, az } = altaz(name, when, obs);
+    const up = alt > 0;
+    return { name, color, alt, az, up,
+      hint: up ? `look ${DIR_LONG[Math.round(az / 45) % 8]}, ${heightWords(alt)}` : 'below the horizon' };
+  });
+  return {
+    location: loc,
+    time: when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+    sky, sun, planets,
+  };
+}
+
+// ---------- location ----------
+const DEFAULT_LOC = { name: 'Indianapolis, IN', lat: 39.77, lon: -86.16 };
+let loc = null;
+const locForm = document.getElementById('locForm');
+const locMsg = document.getElementById('locMsg');
+
+function saveLoc(l) { try { localStorage.setItem('planets-loc', JSON.stringify(l)); } catch (e) {} }
+function loadLoc() { try { return JSON.parse(localStorage.getItem('planets-loc')); } catch (e) { return null; } }
+
+function coordText(l) {
+  return `${Math.abs(l.lat).toFixed(2)}°${l.lat >= 0 ? 'N' : 'S'}, ${Math.abs(l.lon).toFixed(2)}°${l.lon >= 0 ? 'E' : 'W'}`;
+}
+
+async function placeName(lat, lon) {
+  // free reverse-geocoding service, no key needed; falls back to plain coordinates
+  try {
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+    const j = await r.json();
+    const city = j.city || j.locality || '';
+    const region = j.principalSubdivisionCode ? j.principalSubdivisionCode.split('-').pop() : (j.principalSubdivision || '');
+    const name = [city, region || j.countryName].filter(Boolean).join(', ');
+    return name || null;
+  } catch (e) { return null; }
+}
+
+async function setLocation(lat, lon, name) {
+  // round to ~1 km: plenty for planets, and keeps your exact spot private
+  lat = Math.round(lat * 100) / 100; lon = Math.round(lon * 100) / 100;
+  loc = { name: name || 'Your location', lat, lon };
+  saveLoc(loc); refresh();
+  if (!name) {
+    const n = await placeName(lat, lon);
+    if (n && loc.lat === lat && loc.lon === lon) { loc.name = n; saveLoc(loc); refresh(); }
+  }
+}
+
+function useGPS(quiet) {
+  if (!navigator.geolocation) { if (!quiet) locMsg.textContent = 'This browser can’t share location.'; return; }
+  locMsg.textContent = 'Asking for your location…';
+  navigator.geolocation.getCurrentPosition(
+    pos => { locMsg.textContent = ''; locForm.hidden = true;
+             setLocation(pos.coords.latitude, pos.coords.longitude); },
+    err => { locMsg.textContent = 'Couldn’t get your location (' + err.message + '). Enter coordinates instead.';
+             if (quiet) { locForm.hidden = false; } },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+}
+
+document.getElementById('locBtn').addEventListener('click', () => { locForm.hidden = !locForm.hidden; });
+document.getElementById('gpsBtn').addEventListener('click', () => useGPS(false));
+locForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const lat = parseFloat(document.getElementById('latIn').value);
+  const lon = parseFloat(document.getElementById('lonIn').value);
+  if (!(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) {
+    locMsg.textContent = 'Latitude must be −90 to 90 and longitude −180 to 180.'; return;
+  }
+  locMsg.textContent = ''; locForm.hidden = true;
+  setLocation(lat, lon);
+});
+
+// ---------- update the page ----------
+function refresh() {
+  try {
+    if (typeof Astronomy === 'undefined') throw new Error('the astronomy library didn’t load — check your internet connection');
+    if (!loc) return;
+    data = skyNow(loc);
+    document.body.className = data.sky === 'daytime' ? 'day' : data.sky;
+    document.getElementById('where').textContent = `${loc.name} · ${coordText(loc)}`;
+    const up = data.planets.filter(p => p.up).length;
+    const skyText = { daytime: "it's daytime — planets are hard to see", twilight: 'twilight', dark: "it's dark — good viewing" }[data.sky];
+    document.getElementById('status').innerHTML = `<b>${data.time}</b> · ${skyText} · ${up} up`;
+    renderList(); draw();
+  } catch (e) {
+    document.getElementById('status').textContent = 'Error: ' + e.message;
+    console.error(e);
+  }
+}
+
+showAll.addEventListener('change', renderList);
+window.addEventListener('resize', resize);
+resize();
+loc = loadLoc();
+if (loc) {
+  refresh();
+} else {
+  loc = DEFAULT_LOC;            // show something right away…
+  refresh();
+  useGPS(true);                 // …then ask for the visitor's real location
+}
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>
