@@ -1,3 +1,5 @@
+This is just a fun little vibe-coded project; this was made prompting Claude Opus 5.5.
+
 # Planet Tracker
 
 Shows where the planets are in your sky right now, with a compass that can turn with your phone.
