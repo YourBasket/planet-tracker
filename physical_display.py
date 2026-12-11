@@ -6,17 +6,19 @@ Needs track.py in the same folder.
 Screens
   Compass   your location + a compass showing every visible planet as a dot
             (center = straight overhead, edge = horizon); the needle points at
-            one planet, named on the right. Up/down picks the next planet.
+            one planet, named on the right.
   List      planets with direction and height
   Detail    one planet in plain words
 
 Controls
-  Joystick left/right  switch between Compass and List
-  Joystick up/down     next/previous planet (Compass) or move through the list
-  Joystick press       open / close details for the selected planet (from List)
-  KEY1                 switch between Compass and List (from any screen)
-  KEY2                 switch between "visible now" and "all planets"
+  KEY1                 go to the Compass
+  KEY2                 go to the List (press again on the List: visible only <-> all planets)
   KEY3                 turn the screen off (any button wakes it)
+  Compass:  joystick right / left   needle moves clockwise / counterclockwise
+                                    to the next planet around the compass
+  List:     joystick up / down      move through the list
+            joystick right or press open details for that planet
+  Detail:   joystick left or press  back to the List
 """
 import math
 import queue
@@ -34,7 +36,7 @@ from track import sky_now
 # ---------------- settings you can change ----------------
 REFRESH_SECONDS = 30      # how often to recalculate positions
 SLEEP_AFTER = 300         # turn screen off after this many idle seconds (0 = never)
-ROTATE = 2                # 0 or 2 - flips the screen upside down
+ROTATE = 2                # 0 or 2 - flips the screen (and joystick) upside down
 # ----------------------------------------------------------
 
 # ---------- screen ----------
@@ -89,10 +91,15 @@ def fit(d, text, max_w):
     return text + ".."
 
 
+def compass_planets(data):
+    """Visible planets in clockwise order starting from North."""
+    return sorted((p for p in data["planets"] if p["up"]), key=lambda p: p["az"])
+
+
 def draw_compass(data, sel):
     """Compass with every visible planet as a dot; a needle points at the selected one."""
     cx, cy, r = 28, 32, 28
-    up = [p for p in data["planets"] if p["up"]]
+    up = compass_planets(data)
     with canvas(device) as d:
         # compass ring, 45-degree ticks and N/E/S/W
         d.ellipse((cx - r, cy - r, cx + r, cy + r), outline="white")
@@ -154,7 +161,11 @@ events = queue.Queue()
 PINS = {"up": 6, "down": 19, "left": 5, "right": 26, "press": 13,
         "key1": 21, "key2": 20, "key3": 16}
 buttons = []
+# When the screen is turned 180 degrees, the joystick is too: swap its directions
+# so "up" is up from where you're looking.
+FLIP = {"up": "down", "down": "up", "left": "right", "right": "left"} if ROTATE == 2 else {}
 for name, pin in PINS.items():
+    name = FLIP.get(name, name)
     b = Button(pin, bounce_time=0.05)
     b.when_pressed = (lambda n=name: events.put(n))
     buttons.append(b)    # keep a reference so they aren't garbage-collected
@@ -189,33 +200,32 @@ def main():
                 asleep = False
                 dirty = True
                 continue
-            if ev == "up":
-                if mode == "compass":
-                    compass_sel -= 1
-                else:
-                    selected -= 1
-            elif ev == "down":
-                if mode == "compass":
-                    compass_sel += 1
-                else:
-                    selected += 1
-            elif ev in ("left", "right") and mode in ("compass", "list"):
-                mode = "list" if mode == "compass" else "compass"
-            elif ev == "press" and mode == "list" and items:
-                mode = "detail"
-            elif ev in ("press", "left") and mode == "detail":
-                mode = "list"
-            elif ev == "key1":                 # side button: Compass <-> List
-                mode = "list" if mode == "compass" else "compass"
-            elif ev == "key2":                 # side button: visible only <-> all planets
-                show_all = not show_all
-                selected = top = 0
-                if mode == "detail":
-                    mode = "list"
-            elif ev == "key3":
+            if ev == "key3":                   # side button: screen off
                 device.hide()
                 asleep = True
                 continue
+            elif ev == "key1":                 # side button: Compass screen
+                mode = "compass"
+            elif ev == "key2":                 # side button: List screen
+                if mode == "list":             # already there: visible only <-> all
+                    show_all = not show_all
+                    selected = top = 0
+                mode = "list"
+            elif mode == "compass":
+                if ev == "right":              # needle to the next planet clockwise
+                    compass_sel += 1
+                elif ev == "left":             # ...or counterclockwise
+                    compass_sel -= 1
+            elif mode == "list":
+                if ev == "up":
+                    selected -= 1
+                elif ev == "down":
+                    selected += 1
+                elif ev in ("right", "press") and items:
+                    mode = "detail"
+            elif mode == "detail":
+                if ev in ("left", "press"):
+                    mode = "list"
             dirty = True
 
         if now - last_calc >= REFRESH_SECONDS:
