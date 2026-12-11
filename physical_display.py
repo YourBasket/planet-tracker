@@ -14,9 +14,9 @@ Controls
   Joystick left/right  switch between Compass and List
   Joystick up/down     next/previous planet (Compass) or move through the list
   Joystick press       open / close details for the selected planet (from List)
-  KEY1                 switch between "visible now" and "all planets" (List)
-  KEY2               recalculate right now
-  KEY3               turn the screen off (any button wakes it)
+  KEY1                 switch between Compass and List (from any screen)
+  KEY2                 switch between "visible now" and "all planets"
+  KEY3                 turn the screen off (any button wakes it)
 """
 import math
 import queue
@@ -34,7 +34,7 @@ from track import sky_now
 # ---------------- settings you can change ----------------
 REFRESH_SECONDS = 30      # how often to recalculate positions
 SLEEP_AFTER = 300         # turn screen off after this many idle seconds (0 = never)
-ROTATE = 0                # set to 2 if the screen is upside down
+ROTATE = 2                # 0 or 2 - flips the screen upside down
 # ----------------------------------------------------------
 
 # ---------- screen ----------
@@ -59,7 +59,7 @@ def draw_list(items, selected, top, sky, show_all):
 
         if not items:
             d.text((0, 20), "No planets up now", font=font, fill="white")
-            d.text((0, 36), "KEY1 = show all", font=font, fill="white")
+            d.text((0, 36), "KEY2 = show all", font=font, fill="white")
             return
 
         for row in range(ROWS):
@@ -205,13 +205,13 @@ def main():
                 mode = "detail"
             elif ev in ("press", "left") and mode == "detail":
                 mode = "list"
-            elif ev == "key1":
+            elif ev == "key1":                 # side button: Compass <-> List
+                mode = "list" if mode == "compass" else "compass"
+            elif ev == "key2":                 # side button: visible only <-> all planets
                 show_all = not show_all
                 selected = top = 0
-                mode = "list"
-            elif ev == "key2":
-                data = sky_now()
-                last_calc = now
+                if mode == "detail":
+                    mode = "list"
             elif ev == "key3":
                 device.hide()
                 asleep = True
