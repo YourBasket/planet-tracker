@@ -133,12 +133,12 @@
   .legend svg.i { width: 15px; height: 15px; }
 
   /* ================= SKY STATUS TAB ================= */
-  .status-view { max-width: 1140px; margin: 0 auto; padding: 22px 18px 40px; display: grid; gap: 18px; }
+  .status-view { max-width: 1140px; margin: 0 auto; padding: 22px 18px 40px; display: grid; gap: 16px; }
   .outlook-hero { padding: 6px 2px 0; }
   .ol-title { margin: 10px 0 0; font-size: clamp(1.6rem, 4.2vw, 2.6rem); font-weight: 600; letter-spacing: -.015em; line-height: 1.12; }
   .ol-title em { font-style: normal; color: var(--gold); }
   .ol-sub { margin: 8px 0 0; color: var(--mute); font-size: 1rem; max-width: 720px; }
-  .ol-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .ol-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .ol-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
              background: var(--panel); border: 1px solid var(--line); font-size: .85rem; }
   .ol-chip svg.i { width: 16px; height: 16px; color: var(--gold); }
@@ -158,8 +158,8 @@
   .scard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 10px; }
   .scard.ok { border-color: rgba(122,216,150,.45); }
   .scard-top { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-  .scard-top .nm { font-weight: 600; font-size: 1.1rem; flex: 1; min-width: 0; }
-  .badge { font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+  .scard-top .nm { font-weight: 600; font-size: 1.1rem; margin-bottom: 4px; }
+  .badge { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
   .badge.ok { background: rgba(122,216,150,.15); color: #8be0a4; }
   .badge.soon { background: rgba(242,196,109,.15); color: var(--gold); }
   .badge.none { background: rgba(255,255,255,.06); color: var(--mute); }
@@ -167,11 +167,83 @@
   .scard .line { color: var(--mute); font-size: .88rem; line-height: 1.4; display: flex; gap: 8px; align-items: flex-start; }
   .scard .line svg.i { width: 16px; height: 16px; margin-top: 1px; color: var(--faint); }
   .scard .ph { color: var(--gold); font-size: .82rem; font-weight: 600; }
-  .ol-rules { color: var(--faint); font-size: .8rem; line-height: 1.55; margin: 4px 2px 0; max-width: 820px; }
+  .ol-rules { color: var(--faint); font-size: .82rem; line-height: 1.55; background: var(--panel); border: 1px solid var(--line);
+               border-radius: 14px; padding: 12px 16px; }
+  .ol-rules summary { cursor: pointer; color: var(--mute); font-weight: 600; }
+  .ol-rules p { margin: 10px 0 2px; }
   .ol-rules b { color: var(--mute); }
   .ol-rules a { color: var(--mute); }
+  /* section tabs inside Sky Status */
+  .subtabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .subtabs::-webkit-scrollbar { display: none; }
+  .subtab { display: inline-flex; align-items: center; gap: 8px; border: none; background: none; cursor: pointer; white-space: nowrap;
+            padding: 10px 14px 12px; color: var(--mute); font-weight: 600; font-size: .95rem; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .subtab:hover { color: var(--ink); }
+  .subtab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+  .subtab svg.i { width: 17px; height: 17px; }
+  .subtab[aria-selected="true"] svg.i { color: var(--gold); }
+  .subtab .count { font-size: .75rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--panel-2); color: var(--mute); }
+  .subtab .count:empty { display: none; }
+  .subtab .count.good { background: rgba(122,216,150,.15); color: #8be0a4; }
+  .subpanel { display: grid; gap: 14px; }
+  @media (max-width: 600px) {
+    .subtab { flex: 1; justify-content: center; padding: 10px 4px 12px; font-size: .88rem; gap: 6px; }
+    .subtab svg.i { display: none; }
+    .subtab .count { padding: 2px 5px; font-size: .7rem; }
+  }
   .ol-loading { color: var(--mute); padding: 20px; }
   @media (max-width: 440px) { .tab svg.i { display: none; } .tab { padding: 8px 10px; font-size: .86rem; } }
+
+  /* best time + planner */
+  .ol-best { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 18px 20px;
+             border-radius: var(--radius); border: 1px solid rgba(242,196,109,.45);
+             background: linear-gradient(120deg, rgba(242,196,109,.14), rgba(242,196,109,.03) 60%), var(--panel); }
+  .ol-best .bi { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(242,196,109,.16); color: var(--gold); }
+  .ol-best .bi svg.i { width: 28px; height: 28px; }
+  .ol-best .lab { color: var(--gold); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .ol-best .when { font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 600; margin-top: 4px; }
+  .ol-best .what { color: var(--mute); margin-top: 4px; font-size: .92rem; }
+  .ol-best .dots { display: inline-flex; gap: 4px; vertical-align: middle; margin-right: 6px; }
+  .ol-best .dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .ol-best.none { border-color: var(--line); background: var(--panel); }
+  .ol-best.none .bi { color: var(--mute); background: rgba(255,255,255,.05); }
+  .ol-plan { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 18px 14px; }
+  .plan-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .plan-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+  .plan-range { color: var(--mute); font-size: .85rem; margin-top: 3px; }
+  .plan-legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--mute); font-size: .78rem; }
+  .plan-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .plan-legend i { display: inline-block; width: 16px; height: 8px; border-radius: 4px; }
+  .lg-up { background: rgba(244,241,234,.22); } .lg-vis { background: var(--gold); }
+  .lg-best { background: rgba(242,196,109,.18); outline: 1px solid rgba(242,196,109,.6); }
+  .plan { display: grid; grid-template-columns: 132px 1fr; row-gap: 10px; column-gap: 14px; align-items: center; }
+  .plan .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .plan .who svg { width: 26px; height: 26px; flex: none; }
+  .plan .who .n { font-weight: 600; font-size: .92rem; }
+  .plan .who .t { color: var(--faint); font-size: .72rem; line-height: 1.25; }
+  .track { position: relative; height: 26px; border-radius: 8px; background: rgba(255,255,255,.03); }
+  .track .seg { position: absolute; top: 9px; height: 8px; border-radius: 4px; background: rgba(244,241,234,.22); }
+  .track .seg.vis { top: 6px; height: 14px; border-radius: 6px; background: var(--gold); box-shadow: 0 0 12px rgba(242,196,109,.35); }
+  .track .pk { position: absolute; top: 1px; width: 2px; height: 24px; margin-left: -1px; background: rgba(255,255,255,.55); border-radius: 1px; }
+  .track.sky { height: 22px; overflow: hidden; }
+  .track.sky .band { position: absolute; top: 0; bottom: 0; }
+  .band.twilight { background: linear-gradient(90deg, #3a2f5c, #2a2f62); } .band.dark { background: #141c3d; }
+  .band.cloudy { background: repeating-linear-gradient(135deg, rgba(160,170,195,.55) 0 4px, rgba(160,170,195,.25) 4px 8px); }
+  .plan-wrap { position: relative; margin-top: 18px; }
+  .plan-overlay { position: absolute; left: 146px; right: 0; top: 0; bottom: 26px; pointer-events: none; }
+  .plan-overlay .best { position: absolute; top: -4px; bottom: -4px; border-radius: 8px; background: rgba(242,196,109,.10); outline: 1px solid rgba(242,196,109,.55); }
+  .plan-overlay .now { position: absolute; top: -8px; bottom: -4px; width: 2px; margin-left: -1px; background: #ff7a6b; }
+  .plan-overlay .now::before { content: 'now'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: .65rem; font-weight: 700; color: #ff7a6b; }
+  .axis { position: relative; height: 16px; color: var(--faint); font-size: .7rem; }
+  .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .plan .rowlab { color: var(--mute); font-size: .78rem; }
+  @media (max-width: 600px) {
+    .plan { grid-template-columns: 92px 1fr; column-gap: 10px; }
+    .plan-overlay { left: 102px; }
+    .plan .who svg { display: none; }
+    .ol-best { grid-template-columns: 1fr; }
+    .ol-best .bi { display: none; }
+  }
 
   /* ================= PANORAMIC TAB ================= */
   .stage { position: relative; height: min(66vh, 640px); min-height: 380px; touch-action: pan-y; user-select: none; }
@@ -285,18 +357,47 @@
       <div class="eyebrow"><span class="dot"></span><span id="olEyebrow">Sky Status</span></div>
       <h1 class="ol-title" id="olTitle">Checking the sky…</h1>
       <p class="ol-sub" id="olSub">Working out when each planet is next visible from your location.</p>
+    </section>
+
+    <nav class="subtabs" role="tablist" aria-label="Sky Status sections">
+      <button class="subtab" role="tab" data-sub="planets" aria-selected="true"><span data-icon="orbit"></span>Planets<span class="count" id="subCountPlanets"></span></button>
+      <button class="subtab" role="tab" data-sub="tonight" aria-selected="false"><span data-icon="stars"></span>Tonight<span class="count" id="subCountTonight"></span></button>
+      <button class="subtab" role="tab" data-sub="weather" aria-selected="false"><span data-icon="cloud"></span>Weather<span class="count" id="subCountWeather"></span></button>
+    </nav>
+
+    <!-- Planets: one card per planet -->
+    <section class="subpanel" data-panel="planets">
+      <div class="ol-grid" id="olGrid"></div>
+    </section>
+
+    <!-- Tonight: best hour + planner -->
+    <section class="subpanel" data-panel="tonight" hidden>
+      <div class="ol-best" id="olBest" hidden></div>
+      <div class="ol-plan" id="olPlan" hidden aria-label="Tonight's planner">
+        <div class="plan-head">
+          <div><h2>Tonight's planner</h2><div class="plan-range" id="planRange"></div></div>
+          <div class="plan-legend"><span><i class="lg-up"></i>above horizon</span><span><i class="lg-vis"></i>visible</span><span><i class="lg-best"></i>best time</span></div>
+        </div>
+        <div class="plan-wrap"><div class="plan" id="plan"></div><div class="plan-overlay" id="planOverlay"></div></div>
+      </div>
+    </section>
+
+    <!-- Weather: conditions + 24h clouds + rules -->
+    <section class="subpanel" data-panel="weather" hidden>
       <div class="ol-chips" id="olChips"></div>
+      <div class="ol-strip-card" aria-label="Cloud forecast for the next 24 hours">
+        <div class="ol-strip-head"><span>Next 24 hours</span><span class="ol-legend"><i class="lg-night"></i>dark sky <i class="lg-cloud"></i>cloud cover</span></div>
+        <div class="ol-strip" id="olStrip"></div>
+        <div class="ol-strip-axis" id="olAxis"></div>
+      </div>
+      <details class="ol-rules">
+        <summary>How “visible” is decided</summary>
+        <p>A planet counts as <b>visible</b> when it's at least 5° above the horizon, the sky is dark
+          (the Sun 6° or more below the horizon; the Moon counts any time it's up), and cloud cover is under 50%.
+          Times are shown in your device's time zone and checked up to 7 days ahead.
+          Cloud forecast from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</p>
+      </details>
     </section>
-    <section class="ol-strip-card" aria-label="Cloud forecast for the next 24 hours">
-      <div class="ol-strip-head"><span>Next 24 hours</span><span class="ol-legend"><i class="lg-night"></i>dark sky <i class="lg-cloud"></i>cloud cover</span></div>
-      <div class="ol-strip" id="olStrip"></div>
-      <div class="ol-strip-axis" id="olAxis"></div>
-    </section>
-    <section class="ol-grid" id="olGrid"></section>
-    <p class="ol-rules">A planet counts as <b>visible</b> when it's at least 5° above the horizon, the sky is dark
-      (the Sun 6° or more below the horizon; the Moon counts any time it's up), and cloud cover is under 50%.
-      Times are shown in your device's time zone and checked up to 7 days ahead.
-      <span class="js-fc-credit">Cloud forecast from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</span></p>
   </main>
 
   <!-- ================= PANORAMIC TAB ================= -->
@@ -350,6 +451,7 @@ const ICONS = {
   chevR: '<path d="M9 5l7 7-7 7"/>',
   arrowUp: '<path d="M12 20V5M6 11l6-6 6 6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   sunrise: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M2 18h2M20 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/>',
 };
@@ -1175,10 +1277,159 @@ async function computeOutlook() {
   }
   if (loc && loc.lat === l.lat && loc.lon === l.lon) {
     outlook = { at: Date.now(), lat: l.lat, lon: l.lon, results, check, sunNow: check('Sun', now) };
+    outlook.plan = planTonight(check, now);
   }
   outlookBusy = false;
   renderOutlook();
 }
+// ---------- tonight's planner + best time ----------
+const PLAN_STEP = 10 * 60000;        // 10-minute slots
+const BEST_LEN = 6;                  // best window = 6 slots = 1 hour
+function planTonight(check, now) {
+  const sun = t => check('Sun', t).alt;
+  // tonight = from sunset to the next sunrise (if it's already night, from the sunset that started it)
+  let start, t = now;
+  if (sun(now) > 0) {
+    while (sun(t) > 0 && t < now + 864e5) t += PLAN_STEP;
+    start = t;
+  } else {
+    while (sun(t - PLAN_STEP) <= 0 && t > now - 864e5) t -= PLAN_STEP;
+    start = t;
+  }
+  let end = start + PLAN_STEP;
+  while (sun(end) <= 0 && end < start + 864e5) end += PLAN_STEP;
+  const slots = [];
+  for (let u = start; u < end; u += PLAN_STEP) slots.push(u);
+  if (!slots.length) return null;
+
+  const skyRow = slots.map(u => {
+    const s = sun(u + PLAN_STEP / 2), c = cloudAt(u + PLAN_STEP / 2);
+    return c != null && c >= MAX_CLOUD ? 'cloudy' : s > DARK_SUN ? 'twilight' : 'dark';
+  });
+  const rows = BODIES.map(([name, color]) => {
+    const pts = slots.map(u => check(name, u + PLAN_STEP / 2));
+    let peak = null;
+    const events = [];                                   // rises and sets, in time order
+    pts.forEach((p, i) => {
+      if (p.alt > 0 && (!peak || p.alt > peak.alt)) peak = { i, alt: p.alt, az: p.az };
+      if (i > 0 && pts[i - 1].alt <= 0 && p.alt > 0) events.push({ i, type: 'rises' });
+      if (i > 0 && pts[i - 1].alt > 0 && p.alt <= 0) events.push({ i, type: 'sets' });
+    });
+    // only call it a "peak" if it climbs to it during the night (not just highest at sunset/sunrise)
+    if (peak && (peak.i === 0 || peak.i === pts.length - 1)) peak = null;
+    return { name, color, up: pts.map(p => p.alt > 0), vis: pts.map(p => p.ok), peak, events,
+             upAtStart: pts[0].alt > 0, upAtEnd: pts[pts.length - 1].alt > 0 };
+  });
+
+  // best hour: the most planets visible, counted every 10 minutes across the hour (later slots can't be in the past)
+  let best = null;
+  const firstUsable = Math.max(0, slots.findIndex(u => u + PLAN_STEP > now));
+  for (let i = firstUsable; i + BEST_LEN <= slots.length; i++) {
+    let score = 0;
+    for (const r of rows) for (let k = i; k < i + BEST_LEN; k++) if (r.vis[k]) score++;
+    if (score > 0 && (!best || score > best.score)) best = { i, score };
+  }
+  if (best) {
+    best.planets = rows.filter(r => r.vis.slice(best.i, best.i + BEST_LEN).filter(Boolean).length >= BEST_LEN / 2);
+    if (!best.planets.length) best.planets = rows.filter(r => r.vis.slice(best.i, best.i + BEST_LEN).some(Boolean));
+  }
+  let whyNone = null;
+  if (!best) {
+    const anyUp = rows.some(r => r.up.some(Boolean));
+    const allCloudy = skyRow.every(x => x === 'cloudy');
+    whyNone = !anyUp ? 'No planets rise high enough tonight.' : allCloudy ? 'Clouds cover the sky all night.' : 'Clouds or a bright sky get in the way all night.';
+  }
+  return { start, end, slots, skyRow, rows, best, whyNone };
+}
+function renderPlan() {
+  const plan = outlook && outlook.plan;
+  $('olBest').hidden = $('olPlan').hidden = !plan;
+  if (!plan) return;
+  const { start, end, slots, skyRow, rows, best } = plan;
+  const span = end - start, pct = ms => ((ms - start) / span * 100).toFixed(2) + '%';
+  const slotStart = i => slots[i], slotEnd = i => slots[i] + PLAN_STEP;
+
+  // ---- best time card ----
+  const bestEl = $('olBest');
+  if (best) {
+    const a = slotStart(best.i), b = slotEnd(best.i + BEST_LEN - 1);
+    const names = best.planets.map(r => r.name);
+    bestEl.className = 'ol-best';
+    bestEl.innerHTML = `<div class="bi">${icon('sparkle')}</div><div>
+      <div class="lab">Best time tonight</div>
+      <div class="when">${esc(timeOnly(a))} – ${esc(timeOnly(b))}</div>
+      <div class="what"><span class="dots">${best.planets.map(r => `<i style="background:${safeColor(r.color)}"></i>`).join('')}</span>
+        ${best.planets.length} ${best.planets.length === 1 ? 'planet' : 'planets'} visible: ${esc(names.join(', '))}</div></div>`;
+  } else {
+    bestEl.className = 'ol-best none';
+    bestEl.innerHTML = `<div class="bi">${icon('cloud')}</div><div><div class="lab">Best time tonight</div>
+      <div class="when">No good viewing time tonight</div><div class="what">${esc(plan.whyNone)}</div></div>`;
+  }
+
+  // ---- planner timeline ----
+  $('planRange').textContent = `Sunset ${timeOnly(start)} → sunrise ${timeOnly(end)}`;
+  const segs = (flags, cls) => {           // turn [true,true,false,...] into positioned bars
+    let html = '', i = 0;
+    while (i < flags.length) {
+      if (!flags[i]) { i++; continue; }
+      let j = i; while (j < flags.length && flags[j]) j++;
+      html += `<div class="seg ${cls}" style="left:${pct(slotStart(i))};width:${((j - i) * PLAN_STEP / span * 100).toFixed(2)}%"></div>`;
+      i = j;
+    }
+    return html;
+  };
+  let html = '';
+  // sky conditions row
+  let bands = '', i = 0;
+  while (i < skyRow.length) {
+    let j = i; while (j < skyRow.length && skyRow[j] === skyRow[i]) j++;
+    bands += `<div class="band ${skyRow[i]}" style="left:${pct(slotStart(i))};width:${((j - i) * PLAN_STEP / span * 100).toFixed(2)}%" title="${esc(skyRow[i])}: ${esc(timeOnly(slotStart(i)))}–${esc(timeOnly(slotEnd(j - 1)))}"></div>`;
+    i = j;
+  }
+  html += `<div class="rowlab">Sky</div><div class="track sky">${bands}</div>`;
+  // one row per planet (ones that come up tonight first, in order of when they're best)
+  const ordered = [...rows].sort((a, b) => (b.up.some(Boolean) - a.up.some(Boolean)) || ((a.peak ? a.peak.i : 1e9) - (b.peak ? b.peak.i : 1e9)));
+  for (const r of ordered) {
+    const items = [];                                    // [slot index, text] so everything sorts by time
+    if (r.upAtStart) items.push([-1, 'up at sunset']);
+    for (const e of r.events) items.push([e.i, `${e.type} ${timeOnly(slotStart(e.i))}`]);
+    if (r.peak) items.push([r.peak.i, `highest ${timeOnly(slotStart(r.peak.i))} (${Math.round(r.peak.alt)}° ${DIR_SHORT[dirIdx(r.peak.az)]})`]);
+    if (r.upAtEnd && r.events.length) items.push([1e9, 'still up at sunrise']);
+    const bits = r.up.some(Boolean) ? items.sort((a, b) => a[0] - b[0]).map(x => x[1]) : ['not up tonight'];
+    const peak = r.peak ? `<div class="pk" style="left:${pct(slotStart(r.peak.i) + PLAN_STEP / 2)}" title="Highest: ${Math.round(r.peak.alt)}°"></div>` : '';
+    html += `<div class="who">${planetIcon({ name: r.name, color: r.color })}<div><div class="n">${esc(r.name)}</div><div class="t">${esc(bits.join(' · '))}</div></div></div>
+      <div class="track" title="${esc(r.name)}: ${esc(bits.join(', '))}">${segs(r.up, '')}${segs(r.vis, 'vis')}${peak}</div>`;
+  }
+  // hour labels
+  let axis = '';
+  const firstHour = new Date(start); firstHour.setMinutes(0, 0, 0);
+  const trackW = Math.max(1, ($('plan').clientWidth || 600) - 150);       // fewer labels on narrow screens
+  const hours = span / 3600000, perLabel = 56;                            // ~56px per label
+  const every = [1, 2, 3, 4, 6].find(n => trackW / (hours / n) >= perLabel) || 6;
+  for (let h = firstHour.getTime() + 3600000; h < end; h += 3600000) {
+    if (new Date(h).getHours() % every) continue;
+    axis += `<span style="left:${pct(h)}">${esc(new Date(h).toLocaleTimeString([], { hour: 'numeric' }))}</span>`;
+  }
+  html += `<div></div><div class="axis">${axis}</div>`;
+  // overlay: best window + now line
+  let overlay = '';
+  if (best) overlay += `<div class="best" style="left:${pct(slotStart(best.i))};width:${(BEST_LEN * PLAN_STEP / span * 100).toFixed(2)}%"></div>`;
+  const now = Date.now();
+  if (now > start && now < end) overlay += `<div class="now" style="left:${pct(now)}"></div>`;
+  $('plan').innerHTML = html;
+  $('planOverlay').innerHTML = overlay;
+}
+
+let subtab = ['planets', 'tonight', 'weather'].includes(store.get('planets-subtab')) ? store.get('planets-subtab') : 'planets';
+function setSubtab(t) {
+  subtab = t; store.set('planets-subtab', t);
+  $$('.subtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sub === t)));
+  $$('.subpanel').forEach(p => p.hidden = p.dataset.panel !== t);
+  if (t === 'tonight' && outlook) renderPlan();     // the timeline needs to measure its width while visible
+}
+$$('.subtab').forEach(b => b.addEventListener('click', () => setSubtab(b.dataset.sub)));
+setSubtab(subtab);
+
 function outlookStale() {
   return !outlook || !loc || outlook.lat !== loc.lat || outlook.lon !== loc.lon || Date.now() - outlook.at > OUTLOOK_MAX_AGE;
 }
@@ -1203,7 +1454,7 @@ function durText(ms) {
 }
 function endWords(reason) {               // "below the horizon" -> "it sets", etc.
   if (!reason) return 'conditions change';
-  if (reason.includes('cloud')) return `clouds move in (${reason})`;
+  if (reason.includes('cloud')) return 'clouds roll in';
   if (reason.includes('horizon')) return 'it sets';
   if (reason.includes('daytime') || reason.includes('bright')) return 'the sky gets too bright';
   return reason;
@@ -1246,6 +1497,12 @@ function renderOutlook() {
   $('olChips').innerHTML = chips.map(c => `<span class="ol-chip">${c}</span>`).join('');
 
   renderStrip();
+  renderPlan();
+  // little counts on the section tabs
+  const pc = $('subCountPlanets'); pc.textContent = visible.length ? `${visible.length} now` : ''; pc.className = 'count' + (visible.length ? ' good' : '');
+  const best = outlook.plan && outlook.plan.best;
+  $('subCountTonight').textContent = best ? timeOnly(outlook.plan.slots[best.i]) : '';
+  $('subCountWeather').textContent = cloudNow == null ? '' : `${Math.round(cloudNow)}%`;
 
   // planet cards
   const order = [...visible, ...upcoming, ...res.filter(r => !r.window)];
@@ -1256,21 +1513,19 @@ function renderOutlook() {
     if (r.window && r.window.nowVisible) {
       badge = '<span class="badge ok">Visible now</span>';
       big = `Look ${esc(placeText(r.now.alt, r.now.az))}`;
-      lines.push(`${icon('clock')}${r.window.end ? `Visible until ${esc(timeOnly(r.window.end))} (${esc(durText(r.window.end - now))} left)` : 'Visible for the rest of the week'}`);
-      if (r.window.end) lines.push(`${icon('sunrise')}Then ${esc(endWords(r.window.endReason))}${r.window.back ? ` · back ${esc(whenText(r.window.back).replace(/^./, c => c.toLowerCase()))}` : ''}`);
+      lines.push(`${icon('clock')}${r.window.end ? `Until ${esc(timeOnly(r.window.end))}, then ${esc(endWords(r.window.endReason))}${r.window.back ? ` · back ${esc(whenText(r.window.back).replace(/^./, c => c.toLowerCase()))}` : ''}` : 'Visible for the rest of the week'}`);
     } else if (r.window) {
       badge = `<span class="badge soon">Next visible</span>`;
       big = esc(whenText(r.window.start));
       const len = r.window.end ? ` for ${durText(r.window.end - r.window.start)}` : '';
-      lines.push(`${icon('sunrise')}Appears in the ${esc(placeText(r.window.startAlt, r.window.startAz))}${esc(len)}`);
-      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);
+      lines.push(`${icon('sunrise')}${esc(DIR_LONG[dirIdx(r.window.startAz)])}, ${esc(heightWords(r.window.startAlt))}${esc(len)}`);
     } else {
       badge = '<span class="badge none">Not this week</span>';
       big = 'Not visible in the next 7 days';
-      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);
+      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);   // the only clue for these
     }
     return `<article class="scard ${r.window && r.window.nowVisible ? 'ok' : ''}">
-      <div class="scard-top">${planetIcon(p)}<div class="nm">${esc(r.name)}</div>${badge}</div>
+      <div class="scard-top">${planetIcon(p)}<div><div class="nm">${esc(r.name)}</div>${badge}</div></div>
       ${ph}<div class="big">${big}</div>${lines.map(l => `<div class="line">${l}</div>`).join('')}</article>`;
   }).join('');
 }
