@@ -8,6 +8,7 @@ Run it by itself to print where every planet is right now:
 import os
 from datetime import datetime
 
+from skyfield import almanac
 from skyfield.api import Loader, wgs84
 
 # ---------------- settings you can change ----------------
@@ -65,6 +66,7 @@ def sky_now():
       "time": "4:19 PM",
       "sky": "daytime" | "twilight" | "dark",
       "sun": {"alt": .., "az": ..},
+      "moon_phase": 0-360 (0 new, 90 first quarter, 180 full, 270 last quarter),
       "planets": [ {name, short, color, alt, az, up, dir_short, dir_long,
                     height_short, height_long, hint}, ... ]
     }
@@ -72,6 +74,7 @@ def sky_now():
     t = _ts.now()
 
     sun_alt, sun_az = _altaz("sun", t)
+    moon_phase = float(almanac.moon_phase(_eph, t).degrees)   # angle between Moon and Sun
     if sun_alt > 0:
         sky = "daytime"
     elif sun_alt > -12:
@@ -104,6 +107,7 @@ def sky_now():
         "time": datetime.now().strftime("%-I:%M %p"),
         "sky": sky,
         "sun": {"alt": round(sun_alt, 1), "az": round(sun_az, 1)},
+        "moon_phase": round(moon_phase, 1),
         "planets": planets,
     }
 
@@ -111,6 +115,9 @@ def sky_now():
 if __name__ == "__main__":
     data = sky_now()
     print(f"{data['location']['name']}  {data['time']} - it's {data['sky']}\n")
+    names = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous",
+             "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"]
+    print(f"Moon phase: {names[round(data['moon_phase'] / 45) % 8]}\n")
     for p in data["planets"]:
         if p["up"]:
             print(f"{p['name']}: {p['hint']}")
