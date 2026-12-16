@@ -137,10 +137,13 @@ The HTTPS address is also what makes the phone compass work. The Pi page has the
 
 **Hardware:** Waveshare 1.3" OLED HAT (SH1106, 128×64, SPI) on the 40-pin header. A GPIO extension header works if your Pi 5 cooler is in the way.
 
-**Screens**
-- **Compass:** your city, the time, and a compass with every visible planet as a dot (center = overhead, edge = horizon). A needle points at one planet, named on the right.
-- **List:** each planet with its direction and height (low / mid / high / top)
-- **Detail:** one planet in plain words, plus its exact altitude and azimuth
+**Screens** (tabs along the top show COMPASS or PLANETS, with a sun or moon icon for the sky and the time)
+- **Compass:** a sky dial (center = straight up, edge = the horizon) with every planet that's up as a dot. The selected planet gets a ring and a dotted needle. The right side shows its icon and name, an arrow pointing the way to look, how high it is, and how far away. Dots along the bottom show which planet of how many you're on.
+- **Planets:** a list with a little icon for each planet (Saturn has rings, Jupiter has bands, the Moon shows its phase), an arrow pointing the way to look, a height bar and the angle. A scrollbar appears when the list is longer than the screen.
+- **Detail:** one planet up close, with a big icon, its distance and light travel time, a mini compass arrow, "Look Southwest" and how high it is.
+- A short **Overhead** start-up animation plays while it finds the planets, and screens slide when you switch.
+
+**Preview without the screen:** `python3 physical_display.py --preview` saves a picture of every screen in an `oled-preview/` folder.
 
 **Controls**
 
@@ -158,6 +161,8 @@ The HTTPS address is also what makes the phone compass work. The Pi page has the
 - `ROTATE = 2` flips the screen *and* the joystick directions, if the HAT is mounted upside down
 - `REFRESH_SECONDS = 30` sets how often positions update
 - `SLEEP_AFTER = 300` turns the screen off after 5 idle minutes to prevent OLED burn-in
+- `ANIMATE = True` turns on the start-up animation, the sliding between screens and the fade on and off
+- `BURN_IN_GUARD = True` nudges the picture by a pixel every couple of minutes to spread out OLED wear
 
 ### Start everything at boot
 
@@ -196,7 +201,7 @@ ui_template.html  ──  python3 build_ui.py  ──►  docs/index.html   (web
 
 **To change the look:** edit `ui_template.html`, run `python3 build_ui.py`, then commit and push.
 
-**To add update notes:** edit `docs/updates.html` (newest first; move the "New" tag to the newest entry), then run `python3 build_ui.py` so installed apps pick up the new page.
+**To add update notes:** add a new entry at the top of `docs/updates.html` for every change, and don't edit the older entries, so the page keeps a full history. Move the "New" tag to the newest entry, then run `python3 build_ui.py` so installed apps pick up the new page.
 
 ### Folder layout
 
@@ -256,6 +261,7 @@ GitHub Pages (Settings → Pages → `main` branch, `/docs` folder) updates with
 | Page says "Can't reach the Pi" | Start `web_display.py`, or check `sudo systemctl status planets-web` |
 | Phone compass or MyView won't start | They need the **https://** address (GitHub Pages or `tailscale serve`), and permission for motion and camera |
 | MyView labels are a little off | Open the sliders and nudge the compass fine-tune and field of view. Waving the phone in a figure-8 recalibrates its compass. |
+| OLED preview without the screen | Run `python3 physical_display.py --preview` and open the pictures in `oled-preview/` |
 | OLED screen stays black | Check that SPI is on (`ls /dev/spidev*`) and the HAT is fully seated |
 | OLED text or joystick upside down | Set `ROTATE = 2` (or back to `0`) in `physical_display.py` |
 | `RPi.GPIO` / "Cannot determine SOC peripheral base address" | Pi 5: `sudo apt install python3-rpi-lgpio` |

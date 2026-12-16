@@ -475,8 +475,10 @@
   .ol-strip .hr.sel { outline: 2px solid var(--gold); outline-offset: 1px; }
   .ol-strip-detail { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--panel-2); font-size: .88rem; font-weight: 600; }
   .ol-strip-detail:empty { display: none; }
-  .loc-head { align-items: center; justify-content: space-between; }
-  .loc-head b { font-size: 1.1rem; }
+  .loc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .loc-now { display: grid; gap: 1px; min-width: 0; }
+  .loc-now small { color: var(--gold); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .loc-now b { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   @media (max-width: 760px) {
     :root { --tabbar-h: calc(66px + env(safe-area-inset-bottom)); }
@@ -599,7 +601,7 @@
   </div>
 
   <form class="locform" id="locForm" hidden>
-    <div class="loc-head only-mobile"><b>Your location</b><button type="button" class="tool" id="locClose" aria-label="Close"><span data-icon="x"></span></button></div>
+    <div class="loc-head"><div class="loc-now"><small id="locKicker" hidden>Tracking</small><b id="locTitle">Set your location</b></div><button type="button" class="tool only-mobile" id="locClose" aria-label="Close"><span data-icon="x"></span></button></div>
     <button type="button" class="btn" id="gpsBtn"><span data-icon="crosshair"></span>Use my location</button>
     <div class="row">
       <input id="latIn" inputmode="decimal" placeholder="Latitude  e.g. 39.77" aria-label="Latitude">
@@ -990,7 +992,7 @@ async function placeName(lat, lon) {
 }
 async function setLocation(lat, lon, name) {
   lat = Math.round(lat * 100) / 100; lon = Math.round(lon * 100) / 100;   // ~1 km is plenty, keeps it private
-  loc = { name: name || 'Your location', lat, lon };
+  loc = { name: name || coordText({ lat, lon }), lat, lon };       // coordinates until the place name comes back
   store.set('planets-loc', JSON.stringify(loc)); refresh();
   if (!name) {
     const n = await placeName(lat, lon);
@@ -1080,7 +1082,9 @@ function render() {
   $$('.js-eyebrow').forEach(el => el.textContent = `${time} · ${up} visible`);
   const cl = clouds && !clouds.error ? `${Math.round(clouds.cover)}% clouds · ` : '';
   $('statusLine').innerHTML = `${icon(s.ic)}<b>${esc(s.title)}</b><span>· ${cl}${up} ${up === 1 ? 'planet' : 'planets'} up</span>`;
-  $('where').textContent = window.innerWidth < 760 ? data.location.name.split(',')[0] : `${data.location.name} · ${coordText(data.location)}`;
+  $('locTitle').textContent = data.location.name; $('locKicker').hidden = false;
+  $('where').textContent = window.innerWidth < 760 ? (data.location.name.includes('°') ? data.location.name : data.location.name.split(',')[0])
+    : data.location.name.includes('°') ? data.location.name : `${data.location.name} · ${coordText(data.location)}`;
   $('locBtn').title = MODE === 'pi' ? 'Location is set in track.py on the Pi' : `${data.location.name} · ${coordText(data.location)} — tap to change`;
   $('cardsTitle').innerHTML = `${data.sky === 'daytime' ? 'Today' : 'Tonight'}'s sky <span>· ${up} up</span>`;
   renderRows(); renderCards(); drawActive(); checkClouds();
@@ -2616,7 +2620,7 @@ function drawGlobe() {
       gctx.fillStyle = '#ff6b5a'; gctx.strokeStyle = '#fff'; gctx.lineWidth = 2;
       gctx.beginPath(); gctx.arc(X, Y, 6 * s, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
       if (t < .6) {
-        const label = 'You · ' + (L.name || '').split(',')[0];
+        const label = 'You · ' + ((L.name || '').includes('°') ? L.name : (L.name || '').split(',')[0]);
         gctx.font = '700 12px system-ui, -apple-system, sans-serif';
         const w = gctx.measureText(label).width + 16;
         const bx = Math.max(4, Math.min(W - w - 4, X - w / 2)), by = Y - 34;
@@ -2873,9 +2877,13 @@ if (MODE === 'pages') {
     const saved = JSON.parse(store.get('planets-loc'));
     const lat = Number(saved && saved.lat), lon = Number(saved && saved.lon);
     loc = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
-      ? { name: cleanText(saved.name) || 'Your location', lat, lon } : null;
+      ? { name: cleanText(saved.name) || coordText({ lat, lon }), lat, lon } : null;
   } catch (e) { loc = null; }
   if (!loc) { loc = DEFAULT_LOC; useGPS(true); }
+  else if (loc.name === 'Your location') {           // saved by an older version: look up the real name
+    const { lat, lon } = loc; loc.name = coordText(loc);
+    placeName(lat, lon).then(n => { if (n && loc.lat === lat && loc.lon === lon) { loc.name = n; store.set('planets-loc', JSON.stringify(loc)); refresh(); } });
+  }
 }
 refresh();
 setInterval(refresh, 30000);
