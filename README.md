@@ -16,7 +16,7 @@ Overhead comes in three parts that share the same idea:
 
 ## The web app
 
-**Open it:** `https://<your-username>.github.io/planet-tracker/`
+**Open it:** `https://yourbasket.github.io/planet-tracker/`
 
 Everything runs in your browser. Planet positions are calculated on your device with [Astronomy Engine](https://github.com/cosinekitty/astronomy), so nothing needs the Pi.
 
