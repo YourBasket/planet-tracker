@@ -9,6 +9,7 @@ Open:  http://localhost:8080                    (on the Pi itself)
 """
 import json
 import traceback
+from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from track import sky_now
@@ -23,6 +24,7 @@ PAGE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Planets Overhead</title>
 <meta name="description" content="See where the planets are in your sky right now: a compass view and a 360° panoramic view.">
 <style>
@@ -127,17 +129,17 @@ PAGE = r"""<!DOCTYPE html>
   .status-card .title { font-size: 1.55rem; }
   .status-card .title svg.i { width: 26px; height: 26px; }
   .rows { list-style: none; margin: 0; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-  .row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; cursor: pointer; }
-  .row:hover, .row.on { background: var(--panel-2); }
-  .row.on { box-shadow: inset 0 0 0 1px rgba(242,196,109,.5); }
-  .row.down { opacity: .45; cursor: default; }
-  .row .nm { font-weight: 600; }
-  .row .wh { color: var(--mute); font-size: .86rem; margin-top: 1px; line-height: 1.35; }
-  .row .ph { color: var(--gold); font-size: .8rem; font-weight: 600; }
-  .row .cl { color: #aab4cc; font-size: .8rem; }
-  .row .dir { display: flex; align-items: center; gap: 10px; }
-  .row .lbl { text-align: right; min-width: 44px; }
-  .row .lbl b { font-size: .95rem; }
+  .prow { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; cursor: pointer; }
+  .prow:hover, .prow.on { background: var(--panel-2); }
+  .prow.on { box-shadow: inset 0 0 0 1px rgba(242,196,109,.5); }
+  .prow.down { opacity: .45; cursor: default; }
+  .prow .nm { font-weight: 600; }
+  .prow .wh { color: var(--mute); font-size: .86rem; margin-top: 1px; line-height: 1.35; }
+  .prow .ph { color: var(--gold); font-size: .8rem; font-weight: 600; }
+  .prow .cl { color: #aab4cc; font-size: .8rem; }
+  .prow .dir { display: flex; align-items: center; gap: 10px; }
+  .prow .lbl { text-align: right; min-width: 44px; }
+  .prow .lbl b { font-size: .95rem; }
   .bar-alt { width: 44px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); margin-top: 5px; overflow: hidden; }
   .bar-alt > i { display: block; height: 100%; border-radius: 4px; background: var(--gold); }
   .arrow { width: 34px; height: 34px; border-radius: 50%; background: var(--panel-2); display: grid; place-items: center; }
@@ -147,6 +149,47 @@ PAGE = r"""<!DOCTYPE html>
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--faint); font-size: .78rem; padding: 0 4px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend svg.i { width: 15px; height: 15px; }
+
+  /* ================= SKY STATUS TAB ================= */
+  .status-view { max-width: 1140px; margin: 0 auto; padding: 22px 18px 40px; display: grid; gap: 18px; }
+  .outlook-hero { padding: 6px 2px 0; }
+  .ol-title { margin: 10px 0 0; font-size: clamp(1.6rem, 4.2vw, 2.6rem); font-weight: 600; letter-spacing: -.015em; line-height: 1.12; }
+  .ol-title em { font-style: normal; color: var(--gold); }
+  .ol-sub { margin: 8px 0 0; color: var(--mute); font-size: 1rem; max-width: 720px; }
+  .ol-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .ol-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
+             background: var(--panel); border: 1px solid var(--line); font-size: .85rem; }
+  .ol-chip svg.i { width: 16px; height: 16px; color: var(--gold); }
+  .ol-strip-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 12px; }
+  .ol-strip-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 600; font-size: .9rem; }
+  .ol-legend { color: var(--mute); font-weight: 500; font-size: .78rem; display: inline-flex; align-items: center; gap: 6px; }
+  .ol-legend i { display: inline-block; width: 12px; height: 10px; border-radius: 3px; margin-left: 8px; }
+  .lg-night { background: #1b2550; } .lg-cloud { background: #8f9bb8; }
+  .ol-strip { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; height: 64px; margin-top: 12px; align-items: end; }
+  .ol-strip .hr { position: relative; height: 100%; border-radius: 5px; background: rgba(255,255,255,.04); overflow: hidden; }
+  .ol-strip .hr.night { background: #1b2550; }
+  .ol-strip .hr i { position: absolute; left: 0; right: 0; bottom: 0; background: #8f9bb8; opacity: .75; border-radius: 4px 4px 0 0; }
+  .ol-strip .hr.now { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .ol-strip-axis { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; margin-top: 6px; color: var(--faint); font-size: .7rem; }
+  .ol-strip-axis span { white-space: nowrap; }
+  .ol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .scard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 10px; }
+  .scard.ok { border-color: rgba(122,216,150,.45); }
+  .scard-top { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+  .scard-top .nm { font-weight: 600; font-size: 1.1rem; flex: 1; min-width: 0; }
+  .badge { font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+  .badge.ok { background: rgba(122,216,150,.15); color: #8be0a4; }
+  .badge.soon { background: rgba(242,196,109,.15); color: var(--gold); }
+  .badge.none { background: rgba(255,255,255,.06); color: var(--mute); }
+  .scard .big { font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+  .scard .line { color: var(--mute); font-size: .88rem; line-height: 1.4; display: flex; gap: 8px; align-items: flex-start; }
+  .scard .line svg.i { width: 16px; height: 16px; margin-top: 1px; color: var(--faint); }
+  .scard .ph { color: var(--gold); font-size: .82rem; font-weight: 600; }
+  .ol-rules { color: var(--faint); font-size: .8rem; line-height: 1.55; margin: 4px 2px 0; max-width: 820px; }
+  .ol-rules b { color: var(--mute); }
+  .ol-rules a { color: var(--mute); }
+  .ol-loading { color: var(--mute); padding: 20px; }
+  @media (max-width: 440px) { .tab svg.i { display: none; } .tab { padding: 8px 10px; font-size: .86rem; } }
 
   /* ================= PANORAMIC TAB ================= */
   .stage { position: relative; height: min(66vh, 640px); min-height: 380px; touch-action: pan-y; user-select: none; }
@@ -211,6 +254,7 @@ PAGE = r"""<!DOCTYPE html>
     <nav class="tabs" role="tablist" aria-label="View">
       <button class="tab" role="tab" id="tabCompass" aria-selected="true" aria-controls="viewCompass"><span data-icon="compass"></span>Compass</button>
       <button class="tab" role="tab" id="tabPano" aria-selected="false" aria-controls="viewPano"><span data-icon="panorama"></span>Panoramic</button>
+      <button class="tab" role="tab" id="tabStatus" aria-selected="false" aria-controls="viewStatus" hidden><span data-icon="clock"></span>Sky Status</button>
     </nav>
     <div class="tools">
       <button class="place" id="locBtn" aria-label="Location"><span data-icon="pin"></span><span id="where">Locating…</span></button>
@@ -249,8 +293,28 @@ PAGE = r"""<!DOCTYPE html>
         <span><span data-icon="circle"></span>edge = horizon</span>
         <span><span data-icon="arrowUp"></span>arrow = direction to face</span>
       </div>
-      <div class="credit js-credit" hidden>Cloud data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div>
+      <div class="credit js-credit" hidden>Cloud data from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></div>
     </section>
+  </main>
+
+  <!-- ================= SKY STATUS TAB (web version only) ================= -->
+  <main class="status-view" id="viewStatus" role="tabpanel" aria-labelledby="tabStatus" hidden>
+    <section class="outlook-hero">
+      <div class="eyebrow"><span class="dot"></span><span id="olEyebrow">Sky Status</span></div>
+      <h1 class="ol-title" id="olTitle">Checking the sky…</h1>
+      <p class="ol-sub" id="olSub">Working out when each planet is next visible from your location.</p>
+      <div class="ol-chips" id="olChips"></div>
+    </section>
+    <section class="ol-strip-card" aria-label="Cloud forecast for the next 24 hours">
+      <div class="ol-strip-head"><span>Next 24 hours</span><span class="ol-legend"><i class="lg-night"></i>dark sky <i class="lg-cloud"></i>cloud cover</span></div>
+      <div class="ol-strip" id="olStrip"></div>
+      <div class="ol-strip-axis" id="olAxis"></div>
+    </section>
+    <section class="ol-grid" id="olGrid"></section>
+    <p class="ol-rules">A planet counts as <b>visible</b> when it's at least 5° above the horizon, the sky is dark
+      (the Sun 6° or more below the horizon; the Moon counts any time it's up), and cloud cover is under 50%.
+      Times are shown in your device's time zone and checked up to 7 days ahead.
+      <span class="js-fc-credit">Cloud forecast from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</span></p>
   </main>
 
   <!-- ================= PANORAMIC TAB ================= -->
@@ -272,7 +336,7 @@ PAGE = r"""<!DOCTYPE html>
       <div class="cards" id="cards"></div>
       <div class="foot">
         <span id="panoHint">Drag the sky to look around · tap a card to find a planet</span>
-        <span class="js-credit" hidden>Cloud data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></span>
+        <span class="js-credit" hidden>Cloud data from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></span>
       </div>
     </section>
   </main>
@@ -303,7 +367,34 @@ const ICONS = {
   chevL: '<path d="M15 5l-7 7 7 7"/>',
   chevR: '<path d="M9 5l7 7-7 7"/>',
   arrowUp: '<path d="M12 20V5M6 11l6-6 6 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  sunrise: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M2 18h2M20 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/>',
 };
+// ---------- safety: escape text and check data before it goes into the page ----------
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v, lo, hi, dflt = 0) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : dflt; };
+const PLANET_NAMES = ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'];
+const safeColor = c => /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#cccccc';
+const cleanText = (t, max = 80) => String(t == null ? '' : t).replace(/[\u0000-\u001f]/g, '').slice(0, max);
+// Rebuilds the sky data from known-good pieces only, so nothing unexpected from the
+// network (or a tampered Pi) can end up running as code in the page.
+function cleanData(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.planets)) throw new Error('unexpected data format');
+  const L = d.location || {};
+  return {
+    location: { name: cleanText(L.name) || 'Unknown location', lat: num(L.lat, -90, 90), lon: num(L.lon, -180, 180) },
+    sky: ['daytime', 'twilight', 'dark'].includes(d.sky) ? d.sky : 'dark',
+    sun: { alt: num(d.sun && d.sun.alt, -90, 90, -90), az: num(d.sun && d.sun.az, 0, 360) },
+    moon_phase: d.moon_phase == null ? null : num(d.moon_phase, 0, 360),
+    planets: d.planets
+      .filter(p => p && PLANET_NAMES.includes(p.name))
+      .map(p => {
+        const alt = num(p.alt, -90, 90, -90);
+        return { name: p.name, color: safeColor(p.color), alt, az: num(p.az, 0, 360), up: alt > 0 };
+      }),
+  };
+}
 const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
 
@@ -320,7 +411,8 @@ let hover = null;                 // planet under the mouse in the compass list
 let showAll = store.get('planets-all') === '1';
 let useClouds = store.get('planets-clouds') === '1';
 let night = store.get('planets-night') === '1';
-let tab = location.hash === '#panoramic' ? 'pano' : location.hash === '#compass' ? 'compass' : (store.get('planets-tab') || 'compass');
+const tabFromHash = () => ({ '#panoramic': 'pano', '#compass': 'compass', '#status': 'status' })[location.hash];
+let tab = tabFromHash() || store.get('planets-tab') || 'compass';
 const DIR_SHORT = ['N','NE','E','SE','S','SW','W','NW'];
 const DIR_LONG = ['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
 const dirIdx = az => Math.round(((az % 360) + 360) % 360 / 45) % 8;
@@ -370,9 +462,9 @@ function planetIcon(p) {
 async function getPiData() {
   const r = await fetch('/api/sky');
   const d = await r.json();
-  if (d.error) throw new Error('Python error: ' + d.error);
+  if (d.error) throw new Error('Python error: ' + cleanText(d.error, 200));
   if (!d.location) throw new Error('track.py is an old version — copy the new one to the Pi');
-  return d;
+  return cleanData(d);
 }
 
 // ================= data: computed in the browser (GitHub Pages) =================
@@ -405,11 +497,11 @@ let loc = null;
 const coordText = l => `${Math.abs(l.lat).toFixed(2)}°${l.lat >= 0 ? 'N' : 'S'}, ${Math.abs(l.lon).toFixed(2)}°${l.lon >= 0 ? 'E' : 'W'}`;
 async function placeName(lat, lon) {
   try {
-    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(Number(lat))}&longitude=${encodeURIComponent(Number(lon))}&localityLanguage=en`);
     const j = await r.json();
     const city = j.city || j.locality || '';
     const region = j.principalSubdivisionCode ? j.principalSubdivisionCode.split('-').pop() : (j.principalSubdivision || '');
-    return [city, region || j.countryName].filter(Boolean).join(', ') || null;
+    return cleanText([city, region || j.countryName].filter(Boolean).join(', ')) || null;
   } catch (e) { return null; }
 }
 async function setLocation(lat, lon, name) {
@@ -450,7 +542,7 @@ const CLOUD_MAX_AGE = 10 * 60 * 1000;
 async function fetchClouds(lat, lon) {
   cloudLoading = true;
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=cloud_cover`);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(Number(lat))}&longitude=${encodeURIComponent(Number(lon))}&current=cloud_cover`);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     const cover = j.current && j.current.cloud_cover;
@@ -588,7 +680,7 @@ function updateFacing() {
   const a = aheadOf(viewAz);
   const compact = window.innerWidth < 600, shown = compact ? a.slice(0, 3) : a;
   $('aheadWhat').innerHTML = !data ? '' : a.length
-    ? 'Ahead: ' + shown.map(p => compact ? `<b>${p.name}</b>` : `<b>${p.name}</b> ${p.alt < 15 ? 'low' : p.alt < 45 ? 'mid' : 'high'}`).join(' · ')
+    ? 'Ahead: ' + shown.map(p => compact ? `<b>${esc(p.name)}</b>` : `<b>${esc(p.name)}</b> ${p.alt < 15 ? 'low' : p.alt < 45 ? 'mid' : 'high'}`).join(' · ')
       + (a.length > shown.length ? ` +${a.length - shown.length}` : '')
     : 'No planets in this direction';
   $$('.card').forEach(c => c.classList.toggle('ahead-of-you', a.some(p => p.name === c.dataset.name)));
@@ -606,7 +698,7 @@ function renderRows() {
   list.innerHTML = '';
   for (const p of items) {
     const li = document.createElement('li');
-    li.className = 'row' + (p.up ? '' : ' down') + (selected === p.name ? ' on' : '');
+    li.className = 'prow' + (p.up ? '' : ' down') + (selected === p.name ? ' on' : '');
     let wh = p.up ? `Look ${DIR_LONG[dirIdx(p.az)]}, ${heightWords(p.alt)}` : 'Below the horizon';
     if (p.up && lvl === 3) wh += ' · <span class="cl">behind clouds</span>';
     else if (p.up && lvl === 2) wh += ' · <span class="cl">may be behind clouds</span>';
@@ -615,9 +707,9 @@ function renderRows() {
     const right = p.up
       ? `<div class="dir"><div class="lbl"><b>${DIR_SHORT[dirIdx(p.az)]}</b>
            <div class="bar-alt" title="${Math.round(p.alt)}° above the horizon"><i style="width:${Math.max(6, p.alt / 90 * 100)}%"></i></div></div>
-           <div class="arrow" title="${Math.round(p.az)}° from north"><svg viewBox="0 0 24 24" data-az="${p.az}" style="transform:rotate(${p.az - heading}deg)">${ICONS.arrowUp}</svg></div></div>`
+           <div class="arrow" title="${Math.round(p.az)}° from north"><svg viewBox="0 0 24 24" data-az="${Number(p.az)}" style="transform:rotate(${p.az - heading}deg)">${ICONS.arrowUp}</svg></div></div>`
       : `<span class="pill">${Math.round(p.alt)}°</span>`;
-    li.innerHTML = `<div>${planetIcon(p)}</div><div><div class="nm">${p.name}</div>${ph}<div class="wh">${wh}</div></div>${right}`;
+    li.innerHTML = `<div>${planetIcon(p)}</div><div><div class="nm">${esc(p.name)}</div>${ph}<div class="wh">${wh}</div></div>${right}`;
     if (p.up) {
       li.addEventListener('mouseenter', () => { hover = p.name; drawDial(); });
       li.addEventListener('mouseleave', () => { hover = null; drawDial(); });
@@ -740,13 +832,13 @@ function renderCards() {
   for (const p of items) {
     const b = document.createElement('button');
     b.className = 'card' + (p.up ? '' : ' down') + (selected === p.name ? ' on' : '');
-    b.dataset.name = p.name;
+    b.dataset.name = p.name;            // dataset is plain text, not HTML
     const where = p.up ? `Look ${DIR_LONG[dirIdx(p.az)]}, ${heightWords(p.alt)}` : `Below the horizon, ${DIR_LONG[dirIdx(p.az)]}`;
     let extra = '';
     if (p.name === 'Moon' && typeof data.moon_phase === 'number') { const m = moonInfo(data.moon_phase); extra += `<div class="phase">${m.name} · ${m.lit}% lit</div>`; }
     if (p.up && lvl >= 2) extra += `<div class="cloudy">${icon('cloud')}${lvl === 3 ? 'Behind clouds' : 'May be behind clouds'}</div>`;
     b.innerHTML = `<div class="card-top">${planetIcon(p)}<div class="alt"><b>${Math.round(p.alt)}°</b>${p.up ? 'up' : 'below'}</div></div>
-      <div class="name">${p.name}</div><div class="where">${where}</div>${extra}<div class="tag" hidden>Ahead of you</div>`;
+      <div class="name">${esc(p.name)}</div><div class="where">${where}</div>${extra}<div class="tag" hidden>Ahead of you</div>`;
     b.addEventListener('click', () => select(p.name));
     box.appendChild(b);
   }
@@ -1005,7 +1097,7 @@ function pickAt(px, py) {
   }
   if (!best) { selected = null; renderRows(); renderCards(); drawActive(); return; }
   select(best.name);
-  const el = document.querySelector(`.card[data-name="${best.name}"]`);
+  const el = [...document.querySelectorAll('.card')].find(c => c.dataset.name === best.name);
   if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
 }
 $('panL').addEventListener('click', () => lookAt(viewAz - 45));
@@ -1016,31 +1108,243 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') lookAt(viewAz + 30);
 });
 
+// ================= SKY STATUS TAB (web version only) =================
+const MIN_ALT = 5;            // degrees: lower than this, trees and buildings usually block the view
+const DARK_SUN = -6;          // the Sun this far below the horizon = dark enough (the Moon is fine any time)
+const MAX_CLOUD = 50;         // % cloud cover that still counts as clear enough
+const STEP_MIN = 20, DAYS = 7, OUTLOOK_MAX_AGE = 10 * 60 * 1000;
+let forecast = null;          // { lat, lon, start, cover:[%] per hour } or { error }
+let outlook = null;           // results for each planet
+let outlookBusy = false;
+
+async function fetchForecast(lat, lon) {
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(Number(lat))}&longitude=${encodeURIComponent(Number(lon))}&hourly=cloud_cover&forecast_days=${DAYS + 1}&timeformat=unixtime&timezone=GMT`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const t = j.hourly && j.hourly.time, c = j.hourly && j.hourly.cloud_cover;
+    if (!Array.isArray(t) || !Array.isArray(c) || !t.length) throw new Error('no forecast data');
+    return { lat, lon, start: Number(t[0]) * 1000, cover: c.map(v => (v == null ? null : num(v, 0, 100, null))) };
+  } catch (e) {
+    return { lat, lon, error: e.message };
+  }
+}
+function cloudAt(ms) {
+  if (!forecast || forecast.error) return null;
+  const i = Math.floor((ms - forecast.start) / 3600000);
+  return i >= 0 && i < forecast.cover.length ? forecast.cover[i] : null;
+}
+
+function makeChecker(l) {
+  const obs = new Astronomy.Observer(l.lat, l.lon, 0);
+  const sunCache = new Map();
+  const sunAlt = ms => { if (!sunCache.has(ms)) sunCache.set(ms, altaz('Sun', new Date(ms), obs).alt); return sunCache.get(ms); };
+  // returns { ok, alt, az, reason } for one planet at one moment
+  return (name, ms) => {
+    const { alt, az } = altaz(name, new Date(ms), obs);
+    const sun = sunAlt(ms), cloud = cloudAt(ms);
+    let reason = null;
+    if (alt < MIN_ALT) reason = alt < 0 ? 'below the horizon' : 'too low on the horizon';
+    else if (name !== 'Moon' && sun > DARK_SUN) reason = sun > 0 ? 'it’s daytime' : 'the sky is still too bright';
+    else if (cloud != null && cloud >= MAX_CLOUD) reason = `${Math.round(cloud)}% cloud cover`;
+    return { ok: !reason, alt, az, reason, sun, cloud };
+  };
+}
+// narrow down the exact minute something changes between two times (a = false side, b = true side)
+function refine(check, name, a, b, wantOk) {
+  while (b - a > 2 * 60000) {
+    const m = Math.round((a + b) / 2 / 60000) * 60000;
+    if (check(name, m).ok === wantOk) b = m; else a = m;
+  }
+  return b;
+}
+async function computeOutlook() {
+  if (MODE !== 'pages' || outlookBusy || !loc || typeof Astronomy === 'undefined') return;
+  outlookBusy = true;
+  const l = { ...loc };
+  renderOutlookLoading();
+  if (!forecast || forecast.error || forecast.lat !== l.lat || forecast.lon !== l.lon || Date.now() - (forecast.at || 0) > OUTLOOK_MAX_AGE) {
+    forecast = await fetchForecast(l.lat, l.lon); forecast.at = Date.now();
+  }
+  const check = makeChecker(l);
+  const step = STEP_MIN * 60000, now = Math.floor(Date.now() / 60000) * 60000, end = now + DAYS * 864e5;
+  const results = [];
+  for (const [name] of BODIES) {
+    await new Promise(r => setTimeout(r));          // keep the page responsive between planets
+    const cur = check(name, now);
+    const res = { name, color: BODIES.find(b => b[0] === name)[1], now: cur };
+    let t = now, okState = cur.ok, start = cur.ok ? now : null, stop = null;
+    for (t = now + step; t <= end; t += step) {
+      const c = check(name, t);
+      if (!okState && c.ok) { start = refine(check, name, t - step, t, true); okState = true; }
+      else if (okState && !c.ok) { stop = refine(check, name, t - step, t, false); break; }
+    }
+    if (start != null) {
+      const at = start === now ? cur : check(name, start);
+      res.window = { start, end: stop, startAlt: at.alt, startAz: at.az, nowVisible: start === now };
+      if (stop != null) {
+        res.window.endReason = check(name, stop).reason;          // why the view ends
+        for (let u = stop + step; u <= end; u += step) {           // ...and when it comes back
+          if (check(name, u).ok) { res.window.back = refine(check, name, u - step, u, true); break; }
+        }
+      }
+    }
+    results.push(res);
+  }
+  if (loc && loc.lat === l.lat && loc.lon === l.lon) {
+    outlook = { at: Date.now(), lat: l.lat, lon: l.lon, results, check, sunNow: check('Sun', now) };
+  }
+  outlookBusy = false;
+  renderOutlook();
+}
+function outlookStale() {
+  return !outlook || !loc || outlook.lat !== loc.lat || outlook.lon !== loc.lon || Date.now() - outlook.at > OUTLOOK_MAX_AGE;
+}
+
+// friendly times: "Tonight at 7:40 PM", "Tomorrow at 6:05 AM", "Fri at 8:15 PM"
+function whenText(ms) {
+  const d = new Date(ms), now = new Date();
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - day0) / 864e5);
+  let label;
+  if (diff === 0) label = d.getHours() >= 17 ? 'Tonight' : 'Today';
+  else if (diff === 1 && d.getHours() < 5 && now.getHours() >= 17) label = 'Tonight';
+  else if (diff === 1) label = d.getHours() >= 17 ? 'Tomorrow night' : 'Tomorrow';
+  else label = d.toLocaleDateString([], { weekday: 'long' });
+  return `${label} at ${time}`;
+}
+const timeOnly = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function durText(ms) {
+  const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60;
+  return h ? (r ? `${h} h ${r} min` : `${h} h`) : `${r} min`;
+}
+function endWords(reason) {               // "below the horizon" -> "it sets", etc.
+  if (!reason) return 'conditions change';
+  if (reason.includes('cloud')) return `clouds move in (${reason})`;
+  if (reason.includes('horizon')) return 'it sets';
+  if (reason.includes('daytime') || reason.includes('bright')) return 'the sky gets too bright';
+  return reason;
+}
+const placeText = (alt, az) => `${DIR_LONG[dirIdx(az)]}, ${heightWords(alt)} (${Math.round(alt)}°)`;
+
+function renderOutlookLoading() {
+  if (outlook) return;
+  $('olTitle').textContent = 'Checking the sky…';
+  $('olSub').textContent = 'Working out when each planet is next visible from your location.';
+  $('olGrid').innerHTML = `<div class="ol-loading">${icon('clock')} Looking ahead 7 days…</div>`;
+}
+function renderOutlook() {
+  if (MODE !== 'pages' || !outlook) return;
+  const res = outlook.results, now = Date.now();
+  const visible = res.filter(r => r.window && r.window.nowVisible);
+  const upcoming = res.filter(r => r.window && !r.window.nowVisible).sort((a, b) => a.window.start - b.window.start);
+  const cloudNow = cloudAt(now);
+
+  // headline
+  $('olEyebrow').textContent = `Sky Status · ${loc ? loc.name : ''}`;
+  if (visible.length) {
+    $('olTitle').innerHTML = `<em>${visible.length}</em> ${visible.length === 1 ? 'planet is' : 'planets are'} visible right now`;
+    $('olSub').textContent = visible.map(r => `${r.name} (${DIR_SHORT[dirIdx(r.now.az)]})`).join(' · ');
+  } else if (upcoming.length) {
+    const n = upcoming[0];
+    $('olTitle').innerHTML = `Next up: <em>${esc(n.name)}</em>, ${esc(whenText(n.window.start))}`;
+    $('olSub').textContent = 'Nothing is visible right now. Here’s when each planet comes into view.';
+  } else {
+    $('olTitle').textContent = 'No clear views in the next 7 days';
+    $('olSub').textContent = 'Clouds or daylight are in the way all week, or the planets are too close to the Sun.';
+  }
+  const sunAlt = outlook.sunNow.alt;
+  const chips = [
+    `${icon(sunAlt > 0 ? 'sun' : sunAlt > DARK_SUN ? 'sunset' : 'stars')}${sunAlt > 0 ? 'Daytime' : sunAlt > DARK_SUN ? 'Twilight' : 'Dark sky'}`,
+    forecast && forecast.error ? `${icon('cloud')}Cloud forecast unavailable` : `${icon('cloud')}${cloudNow == null ? '—' : Math.round(cloudNow) + '%'} cloud cover now`,
+  ];
+  const nextDark = findNextDark();
+  if (nextDark) chips.push(`${icon('stars')}Dark from ${esc(whenText(nextDark))}`);
+  $('olChips').innerHTML = chips.map(c => `<span class="ol-chip">${c}</span>`).join('');
+
+  renderStrip();
+
+  // planet cards
+  const order = [...visible, ...upcoming, ...res.filter(r => !r.window)];
+  $('olGrid').innerHTML = order.map(r => {
+    const p = { name: r.name, color: r.color };
+    const ph = r.name === 'Moon' && data && typeof data.moon_phase === 'number' ? (m => `<div class="ph">${m.name} · ${m.lit}% lit</div>`)(moonInfo(data.moon_phase)) : '';
+    let badge, big, lines = [];
+    if (r.window && r.window.nowVisible) {
+      badge = '<span class="badge ok">Visible now</span>';
+      big = `Look ${esc(placeText(r.now.alt, r.now.az))}`;
+      lines.push(`${icon('clock')}${r.window.end ? `Visible until ${esc(timeOnly(r.window.end))} (${esc(durText(r.window.end - now))} left)` : 'Visible for the rest of the week'}`);
+      if (r.window.end) lines.push(`${icon('sunrise')}Then ${esc(endWords(r.window.endReason))}${r.window.back ? ` · back ${esc(whenText(r.window.back).replace(/^./, c => c.toLowerCase()))}` : ''}`);
+    } else if (r.window) {
+      badge = `<span class="badge soon">Next visible</span>`;
+      big = esc(whenText(r.window.start));
+      const len = r.window.end ? ` for ${durText(r.window.end - r.window.start)}` : '';
+      lines.push(`${icon('sunrise')}Appears in the ${esc(placeText(r.window.startAlt, r.window.startAz))}${esc(len)}`);
+      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);
+    } else {
+      badge = '<span class="badge none">Not this week</span>';
+      big = 'Not visible in the next 7 days';
+      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);
+    }
+    return `<article class="scard ${r.window && r.window.nowVisible ? 'ok' : ''}">
+      <div class="scard-top">${planetIcon(p)}<div class="nm">${esc(r.name)}</div>${badge}</div>
+      ${ph}<div class="big">${big}</div>${lines.map(l => `<div class="line">${l}</div>`).join('')}</article>`;
+  }).join('');
+}
+function findNextDark() {                 // null when it's already dark
+  if (!outlook || outlook.sunNow.alt <= DARK_SUN) return null;
+  const now = Math.floor(Date.now() / 60000) * 60000;
+  for (let t = now; t < now + 2 * 864e5; t += 10 * 60000) if (outlook.check('Sun', t).alt <= DARK_SUN) return t;
+  return null;
+}
+function renderStrip() {
+  const start = new Date(); start.setMinutes(0, 0, 0);
+  let bars = '', axis = '';
+  for (let h = 0; h < 24; h++) {
+    const ms = start.getTime() + h * 3600000;
+    const mid = ms + 1800000;
+    const dark = outlook.check('Sun', mid).alt <= DARK_SUN;
+    const c = cloudAt(mid);
+    const tip = `${new Date(ms).toLocaleTimeString([], { hour: 'numeric' })}: ${c == null ? 'no forecast' : Math.round(c) + '% clouds'}${dark ? ', dark' : ''}`;
+    bars += `<div class="hr${dark ? ' night' : ''}${h === 0 ? ' now' : ''}" title="${esc(tip)}"><i style="height:${c == null ? 0 : Math.max(3, c)}%"></i></div>`;
+    axis += `<span>${h % 6 === 0 ? esc(new Date(ms).toLocaleTimeString([], { hour: 'numeric' })) : ''}</span>`;
+  }
+  $('olStrip').innerHTML = bars; $('olAxis').innerHTML = axis;
+}
+
 // ================= tabs, toggles, sizing =================
 function resize() {
   dpr = window.devicePixelRatio || 1;
   if (tab === 'compass') { dial.width = dial.height = dial.clientWidth * dpr; }
-  else {
+  else if (tab === 'pano') {
     PW = pano.clientWidth; PH = pano.clientHeight;
     pano.width = PW * dpr; pano.height = PH * dpr;
     radar.width = radar.clientWidth * dpr; radar.height = radar.clientHeight * dpr;
   }
   drawActive();
 }
-function drawActive() { if (tab === 'compass') drawDial(); else drawPano(); }
+function drawActive() { if (tab === 'compass') drawDial(); else if (tab === 'pano') drawPano(); }
 function setTab(t) {
+  if (t === 'status' && MODE !== 'pages') t = 'compass';      // Sky Status is only on the web version
+  if (!['compass', 'pano', 'status'].includes(t)) t = 'compass';
   tab = t; store.set('planets-tab', t);
-  history.replaceState(null, '', t === 'pano' ? '#panoramic' : '#compass');
+  history.replaceState(null, '', { pano: '#panoramic', compass: '#compass', status: '#status' }[t]);
   $('tabCompass').setAttribute('aria-selected', String(t === 'compass'));
   $('tabPano').setAttribute('aria-selected', String(t === 'pano'));
+  $('tabStatus').setAttribute('aria-selected', String(t === 'status'));
   $('viewCompass').hidden = t !== 'compass';
   $('viewPano').hidden = t !== 'pano';
+  $('viewStatus').hidden = t !== 'status';
+  if (t === 'status') { if (outlookStale()) computeOutlook(); else renderOutlook(); }
   if (t === 'pano' && selected && !compassOn && data) { const p = data.planets.find(q => q.name === selected); if (p && p.up) viewAz = p.az; }
   resize(); updateFacing();
 }
 $('tabCompass').addEventListener('click', () => setTab('compass'));
 $('tabPano').addEventListener('click', () => setTab('pano'));
-window.addEventListener('hashchange', () => setTab(location.hash === '#panoramic' ? 'pano' : 'compass'));
+$('tabStatus').addEventListener('click', () => setTab('status'));
+if (MODE === 'pages') $('tabStatus').hidden = false;
+window.addEventListener('hashchange', () => setTab(tabFromHash() || 'compass'));
 
 function syncTools() {
   $('allBtn').setAttribute('aria-pressed', String(showAll));
@@ -1062,13 +1366,14 @@ let firstData = true;
 async function refresh() {
   try {
     if (MODE === 'pi') data = await getPiData();
-    else { if (!loc) return; data = skyNow(loc); }
+    else { if (!loc) return; data = cleanData(skyNow(loc)); }
     if (firstData) {               // start the panorama facing the highest visible planet
       firstData = false;
       const best = data.planets.filter(p => p.up).sort((a, b) => b.alt - a.alt)[0];
       if (best && !compassOn) viewAz = best.az;
     }
     render(); updateFacing();
+    if (tab === 'status' && outlookStale()) computeOutlook();
   } catch (e) {
     const offline = e instanceof TypeError && /fetch/i.test(e.message);
     showError(offline ? 'Can’t reach the Pi — is web_display.py running?' : e.message);
@@ -1077,9 +1382,14 @@ async function refresh() {
 }
 
 window.addEventListener('resize', resize);
-setTab(tab === 'pano' ? 'pano' : 'compass');
+setTab(tab);
 if (MODE === 'pages') {
-  try { loc = JSON.parse(store.get('planets-loc')); } catch (e) { loc = null; }
+  try {
+    const saved = JSON.parse(store.get('planets-loc'));
+    const lat = Number(saved && saved.lat), lon = Number(saved && saved.lon);
+    loc = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+      ? { name: cleanText(saved.name) || 'Your location', lat, lon } : null;
+  } catch (e) { loc = null; }
   if (!loc) { loc = DEFAULT_LOC; useGPS(true); }
 }
 refresh();
@@ -1090,16 +1400,31 @@ setInterval(refresh, 30000);
 """
 
 
+# Security headers sent with every response.
+# The page only runs its own code, and only talks to this Pi and the Open-Meteo weather service.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; "
+        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/api/sky":
+        path = urlsplit(self.path).path            # ignore ?query parts
+        if path == "/api/sky":
             try:
                 body = json.dumps(sky_now()).encode()
-            except Exception as e:
-                traceback.print_exc()                 # show the error in the terminal
-                body = json.dumps({"error": f"{type(e).__name__}: {e}"}).encode()
+            except Exception:
+                traceback.print_exc()              # full details stay in the Pi's terminal
+                body = json.dumps({"error": "the Pi couldn't calculate the sky - check the terminal running web_display.py"}).encode()
             ctype = "application/json"
-        elif self.path in ("/", "/index.html"):
+        elif path in ("/", "/index.html"):
             body = PAGE.encode()
             ctype = "text/html; charset=utf-8"
         else:
@@ -1108,6 +1433,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in SECURITY_HEADERS.items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
