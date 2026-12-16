@@ -29,7 +29,9 @@ A top-down sky dial: the center is straight overhead and the edge is the horizon
 A 360° view of the horizon, as if you're standing outside turning your head. Drag (or use the arrows or keyboard) to look around. A gold marker shows the direction you're facing, and an **"Ahead of you"** readout lists every planet within 30° of it. Planet cards at the bottom glide the view to a planet when tapped. A mini-map in the corner shows which part of the sky you're looking at.
 
 **Earth**
-A globe you can spin by dragging (or with the arrow keys). The Sun, Moon and planets float around it in the direction they really are from Earth, and a dotted line drops from each one to the spot where it's straight overhead. Day and night match the real Sun. A pulsing red pin marks your location whenever it spins into view, and **Find me** spins back to it. Tap a planet, on the globe or in the list, to spin to where it's overhead. The list gives that spot's latitude and longitude and where to look from your location. It works on both the web app and the Pi page.
+A globe you can spin by dragging (or with the arrow keys). The Sun, Moon and planets float around it in the direction they really are from Earth, and a dotted line drops from each one to the spot where it's straight overhead. Day and night match the real Sun. A pulsing red pin marks your location whenever it spins into view, and **Find me** spins back to it. Tap a planet, on the globe or in the list, to spin to where it's overhead. The list gives each planet's distance (in km and AU), how long its light takes to reach you, that overhead spot's latitude and longitude, and where to look from your location.
+
+**Zooming out** (pinch, scroll wheel, the −/+ buttons, or the − and + keys) shrinks the Earth and moves each planet out to its real distance on a log scale, with dashed rings for the Moon's distance, 1 AU, 5 AU and 30 AU. That way the Moon sits close to Earth and Neptune sits far out, but everything still fits on screen. On the Pi, distances come from `track.py`, which now sends `dist` (in AU) for the Sun and every planet. It works on both the web app and the Pi page.
 
 **MyView** (phones and tablets only)
 Point your phone at the sky and every planet, the Moon and the Sun are labeled on the live camera picture. It also has:
@@ -58,12 +60,13 @@ Tells you when planets are actually visible, using position, darkness and the cl
 | Button | What it does |
 |---|---|
 | 📍 Location | Shows your city. Tap it to use your phone's location (rounded to about 1 km for privacy) or type in coordinates. Remembered on your device. |
-| ➤ Live | (Phones) Live view: the Compass dial and the Panoramic view turn to match where your phone points. A red dot shows it's on. |
 | ⬇ Install app | Adds Overhead to your Home Screen (see below) |
 | Layers | Also shows planets that are below the horizon |
 | 👁 Night vision | Turns the whole app red so your eyes stay adjusted to the dark |
 
-**On phones** the layout changes to fit one hand: the tabs move to a bar at the bottom of the screen (Panoramic, MyView, a big round **Compass** button in the middle that rises out of the bar, Earth, Sky Status), the top bar keeps just Location, Live, Install and a **Settings** button (below-horizon planets, night vision and a link to **What's new**), and a one-line sky report sits underneath, like "Clear, dark sky · 12% clouds · 6 planets up". Location opens as a sheet from the bottom.
+**On phones** the layout changes to fit one hand: the tabs move to a bar at the bottom of the screen (Panoramic, MyView, a big round **Compass** button in the middle that rises out of the bar, Earth, Sky Status), the top bar keeps just Location, Install and a **Settings** button (below-horizon planets, night vision and a link to **What's new**), and a one-line sky report sits underneath, like "Clear, dark sky · 12% clouds · 6 planets up". Location opens as a sheet from the bottom.
+
+**Turn with my phone** (phones and tablets): a labeled button under the Compass dial and at the top of the Panoramic view. Tap it, point your phone, and the view follows where you're pointing, using the phone's compass. While it's on, it turns red and says "Following your phone". Tap it again to stop. iPhones ask for motion access the first time.
 
 **What's new** (`updates.html`) lists every change to Overhead, newest first. It's linked from Settings on phones and from the bottom of the Compass tab on computers.
 

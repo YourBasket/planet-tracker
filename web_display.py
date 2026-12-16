@@ -390,8 +390,79 @@ PAGE = r"""<!DOCTYPE html>
     .pan { display: none; }
     .ahead { max-width: calc(100% - 24px); bottom: 34px; }
   }
+  /* ================= TURN WITH MY PHONE (live view) ================= */
+  #compassBtn { display: none !important; }          /* the logic lives here; the buttons on Compass and Panoramic drive it */
+  .live-toggle { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 10px 14px 10px 10px; border-radius: 18px;
+                 border: 1px solid rgba(242,196,109,.35); background: var(--panel-2); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+  .live-toggle[hidden] { display: none; }
+  .lt-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(242,196,109,.15); color: var(--gold); }
+  .lt-ic svg.i { width: 24px; height: 24px; }
+  .lt-txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  .lt-txt b { font-size: .98rem; font-weight: 650; }
+  .lt-txt small { color: var(--mute); font-size: .8rem; line-height: 1.3; }
+  .live-toggle .lt-on { display: none; }
+  .live-toggle[aria-pressed="true"] .lt-on { display: block; }
+  .live-toggle[aria-pressed="true"] .lt-off { display: none; }
+  .live-toggle[aria-pressed="true"] { border-color: rgba(255,107,90,.6); background: rgba(255,107,90,.1); }
+  .live-toggle[aria-pressed="true"] .lt-ic { background: rgba(255,107,90,.18); color: #ff6b5a; }
+  .live-toggle[aria-pressed="true"] b.lt-on::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%;
+                 background: #ff6b5a; vertical-align: 1px; box-shadow: 0 0 8px #ff6b5a; animation: live-blink 1.4s ease-in-out infinite; }
+  @keyframes live-blink { 50% { opacity: .35; } }
+  .live-toggle .sw { flex: none; }
+  .live-toggle[aria-pressed="true"] .sw { background: #ff6b5a; }
+  .live-toggle[aria-pressed="true"] .sw::after { left: 23px; }
+  .live-toggle.compact { position: absolute; top: 12px; right: 12px; z-index: 3; width: auto; margin: 0; padding: 6px 14px 6px 6px; gap: 8px;
+                         border-radius: 24px; background: rgba(9,12,22,.88); }
+  .live-toggle.compact .lt-ic { width: 32px; height: 32px; border-radius: 50%; }
+  .live-toggle.compact .lt-ic svg.i { width: 20px; height: 20px; }
+  .live-toggle.compact small, .live-toggle.compact .sw { display: none !important; }
+  .live-toggle.compact b { font-size: .88rem; }
+
+  /* ================= HOW-TO LISTS ================= */
+  .howto { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 7px; border-radius: 16px;
+           background: var(--panel); border: 1px solid var(--line); color: var(--mute); font-size: .86rem; line-height: 1.4; text-align: left; }
+  .howto li { position: relative; padding-left: 16px; }
+  .howto li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+  .howto b { color: var(--ink); font-weight: 600; }
+  .howto a { color: var(--ink); }
+  .howto .only-live { display: none; }
+  body.has-live .howto .only-live { display: list-item; }
+  .status-card .howto, .ol-rules .howto, .ar-start-card .howto { background: none; border: none; padding: 4px 0 0; }
+  .ar-start-card .howto { margin: 6px 0 14px; }
+  .sheet .howto { margin: 12px 20px 0; }
+
+  /* ================= PRESS ANIMATIONS (every button) ================= */
+  button, .btn, .prow, .set-row, .set-link, .ol-card, .card, summary { transition: scale .14s cubic-bezier(.3,.7,.4,1.4), filter .14s, background-color .15s, color .15s; }
+  button:not(:disabled):active, .btn:active, .prow:active, .set-row:active, .set-link:active, .card:active, summary:active { scale: .94; filter: brightness(1.15); }
+  .tab:not(#tabCompass):active { scale: .9; }
+  .pressed { animation: press-ring .45s ease-out; }
+  @keyframes press-ring { from { box-shadow: 0 0 0 0 rgba(242,196,109,.5); } to { box-shadow: 0 0 0 12px rgba(242,196,109,0); } }
+  #tabCompass.pressed { animation: none; }
+  #tabCompass.pressed svg.i { animation: press-ring .45s ease-out, pop .35s ease-out; }
+  .tab[aria-selected="true"] svg.i, .subtab[aria-selected="true"] svg.i { animation: pop .35s ease-out; }
+  @keyframes pop { 0% { scale: .7; } 60% { scale: 1.18; } 100% { scale: 1; } }
+  .sheet-bg:not([hidden]) { animation: fade-in .2s ease-out; }
+  .sheet-bg:not([hidden]) > * { animation: sheet-up .32s cubic-bezier(.2,.8,.3,1.05); }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
+  .set-row .sw::after { transition: left .22s cubic-bezier(.3,.7,.4,1.4); }
+  .ol-rules[open] .howto, .globe-info:not([hidden]) { animation: fade-up .25s ease-out; }
+  @keyframes fade-up { from { transform: translateY(6px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    button:active, .btn:active, .prow:active, .tab:active { scale: 1 !important; }
+  }
+
   /* ================= EARTH TAB ================= */
-  #globe { width: 100%; aspect-ratio: 1; display: block; touch-action: none; cursor: grab; border-radius: 14px; outline: none; }
+  .globe-wrap { position: relative; }
+  #globe { width: 100%; aspect-ratio: 1; display: block; touch-action: none; cursor: grab; border-radius: 14px; outline: none;
+           background: radial-gradient(circle at 50% 50%, #0c1430 0%, #070a17 55%, transparent 80%); }
+  .globe-info { display: grid; gap: 2px; margin: 8px 2px 0; padding: 10px 14px; border-radius: 14px;
+                background: var(--panel-2); border: 1px solid rgba(242,196,109,.4); font-size: .85rem; color: var(--mute); }
+  .globe-info b { color: var(--gold); font-size: .95rem; }
+  .globe-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
+  .globe-zoom .tool { width: 40px; height: 40px; background: rgba(13,17,28,.85); }
+  .globe-zoom .tool:disabled { opacity: .35; cursor: default; }
   #globe:active { cursor: grabbing; }
   #globe:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
   .globe-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
@@ -440,15 +511,6 @@ PAGE = r"""<!DOCTYPE html>
     .place svg.i { width: 18px; height: 18px; }
     .tool { width: 44px; height: 44px; }
     #allBtn, #nightBtn { display: none; }
-    /* Live view stays in the header: the compass and panoramic views turn as you turn */
-    #compassBtn { width: auto; display: flex; gap: 5px; padding: 0 12px 0 10px; border-radius: 22px; font-weight: 600; font-size: .88rem; }
-    .tools:has(#compassBtn:not([hidden])) { gap: 6px; }
-    .tools:has(#compassBtn:not([hidden])) .place { padding: 0 12px 0 10px; gap: 6px; }
-    .tools:has(#compassBtn:not([hidden])) .place svg.i:last-child { display: none; }
-    #compassBtn[hidden] { display: none; }
-    #compassBtn .live-txt { display: inline; }
-    #compassBtn[aria-pressed="true"] .live-txt::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-      background: #ff6b5a; margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 8px #ff6b5a; }
     .status-line { display: flex; align-items: center; gap: 8px; flex-basis: 100%; min-width: 0; padding: 2px 4px 0;
                    color: var(--mute); font-size: .88rem; white-space: nowrap; overflow: hidden; }
     .status-line svg.i { width: 18px; height: 18px; color: var(--gold); flex: none; }
@@ -483,9 +545,10 @@ PAGE = r"""<!DOCTYPE html>
     .status-card { display: none; }
     .earth-intro { display: block; padding: 14px 16px; }
     .earth-intro .eyebrow, .earth-intro .title { display: none; }
-    .earth-intro .sub { margin: 0; font-size: .86rem; }
+    .earth-intro .howto { padding: 0; }
     .globe-card { padding: 8px 8px 10px; }
     .globe-bar { padding: 0 6px; }
+    .locform:not([hidden]) { animation: sheet-up .32s cubic-bezier(.2,.8,.3,1.05); }
     .up-head { justify-content: space-between; align-items: baseline; margin: 4px 4px -4px; }
     .up-head h2 { margin: 0; font-size: 1.2rem; }
     .up-head span { color: var(--mute); font-size: .82rem; }
@@ -535,7 +598,7 @@ PAGE = r"""<!DOCTYPE html>
     <div class="install-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
       <img src="icons/apple-touch-icon.png" alt="" class="install-icon" id="installIcon" loading="lazy">
       <h2 id="installTitle">Add Overhead to your Home Screen</h2>
-      <p class="install-sub">It opens full screen like a normal app, works offline, and updates by itself.</p>
+      <p class="install-sub">Opens full screen · works offline · updates by itself</p>
       <ol class="install-steps" id="installSteps"></ol>
       <button class="btn" id="installNow" hidden><span data-icon="download"></span>Install Overhead</button>
       <button class="btn" id="installClose">Got it</button>
@@ -570,6 +633,11 @@ PAGE = r"""<!DOCTYPE html>
     <section class="dial-card" aria-label="Sky compass">
       <canvas id="dial"></canvas>
       <div class="dial-facing" id="dialFacing"></div>
+      <button class="live-toggle" data-live aria-pressed="false" hidden>
+        <span class="lt-ic"><span data-icon="phoneTurn"></span></span>
+        <span class="lt-txt"><b class="lt-off">Turn with my phone</b><b class="lt-on">Following your phone</b></span>
+        <span class="sw" aria-hidden="true"></span>
+      </button>
     </section>
     <section class="side">
       <div class="status-card status">
@@ -579,11 +647,12 @@ PAGE = r"""<!DOCTYPE html>
       </div>
       <div class="up-head only-mobile"><h2>Up now</h2><span>Tap one to highlight it</span></div>
       <ul class="rows" id="rows"></ul>
-      <div class="legend">
-        <span><span data-icon="target"></span>center = straight up</span>
-        <span><span data-icon="circle"></span>edge = horizon</span>
-        <span><span data-icon="arrowUp"></span>arrow = direction to face</span>
-      </div>
+      <ul class="howto" aria-label="How to use the compass">
+        <li><b>Middle of the dial</b> = straight up · <b>edge</b> = the horizon</li>
+        <li><b>Tap a planet</b> in the list to highlight it on the dial</li>
+        <li><b>Face the arrow</b> to look toward the highlighted planet</li>
+        <li class="only-live"><b>Tap Turn with my phone</b> and the dial turns as you turn</li>
+      </ul>
       <div class="credit js-credit">Cloud data from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a><span class="js-updates"> · <a href="updates.html">What's new</a></span></div>
     </section>
   </main>
@@ -617,6 +686,11 @@ PAGE = r"""<!DOCTYPE html>
         </div>
         <div class="plan-wrap"><div class="plan" id="plan"></div><div class="plan-overlay" id="planOverlay"></div></div>
       </div>
+      <ul class="howto" aria-label="How to use Tonight">
+        <li><b>Best time</b> is the hour when the most planets are visible</li>
+        <li><b>Planner:</b> each bar shows when a planet is up · bright = visible</li>
+        <li><b>Tap an hour</b> in Next 24 hours to check its clouds</li>
+      </ul>
       <div class="ol-strip-card" aria-label="Cloud forecast for the next 24 hours">
         <div class="ol-strip-head"><span>Next 24 hours</span><span class="ol-legend"><i class="lg-night"></i>dark sky <i class="lg-cloud"></i>cloud cover</span></div>
         <div class="ol-strip" id="olStrip"></div>
@@ -625,10 +699,13 @@ PAGE = r"""<!DOCTYPE html>
       </div>
       <details class="ol-rules">
         <summary>How “visible” is decided</summary>
-        <p>A planet counts as <b>visible</b> when it's at least 5° above the horizon, the sky is dark
-          (the Sun 6° or more below the horizon; the Moon counts any time it's up), and cloud cover is under 50%.
-          Times are shown in your device's time zone and checked up to 7 days ahead.
-          Cloud forecast from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</p>
+        <ul class="howto">
+          <li><b>At least 5° up</b> above the horizon</li>
+          <li><b>Dark sky:</b> the Sun is 6° or more below the horizon (the Moon counts any time it's up)</li>
+          <li><b>Under 50% clouds</b></li>
+          <li>Times use your device's time zone and look up to 7 days ahead</li>
+          <li>Clouds from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></li>
+        </ul>
       </details>
     </section>
 
@@ -637,9 +714,16 @@ PAGE = r"""<!DOCTYPE html>
   <!-- ================= EARTH TAB: the globe with the planets around it ================= -->
   <main class="compass-view earth-view" id="viewEarth" role="tabpanel" aria-labelledby="tabEarth" hidden>
     <section class="dial-card globe-card" aria-label="Globe">
-      <canvas id="globe" tabindex="0" aria-label="Globe showing your location and the direction of each planet. Drag to spin it."></canvas>
+      <div class="globe-wrap">
+        <canvas id="globe" tabindex="0" aria-label="Globe showing your location and the direction and distance of each planet. Drag to spin it, pinch or scroll to zoom."></canvas>
+        <div class="globe-zoom" role="group" aria-label="Zoom">
+          <button class="tool" id="earthIn" aria-label="Zoom in"><span data-icon="plus"></span></button>
+          <button class="tool" id="earthOut" aria-label="Zoom out"><span data-icon="minus"></span></button>
+        </div>
+      </div>
+      <div class="globe-info" id="globeInfo" aria-live="polite" hidden></div>
       <div class="globe-bar">
-        <span class="globe-hint">Drag to spin · tap a planet</span>
+        <span class="globe-hint">Drag to spin · pinch to zoom out</span>
         <button class="btn ghost" id="earthMe"><span data-icon="pin"></span>Find me</button>
       </div>
     </section>
@@ -647,7 +731,13 @@ PAGE = r"""<!DOCTYPE html>
       <div class="status-card earth-intro">
         <div class="eyebrow"><span class="dot"></span><span>Earth view</span></div>
         <div class="title"><span data-icon="globe"></span><span>The planets around Earth</span></div>
-        <div class="sub">Each planet sits in the direction it really is from Earth. The dotted line drops to the spot where it's straight overhead, and the red pin is you. The dark side is night.</div>
+        <ul class="howto">
+          <li><b>Drag</b> the globe to spin it</li>
+          <li><b>Pinch, scroll or tap −</b> to zoom out and spread the planets by distance</li>
+          <li><b>Tap a planet</b> to see how far away it is</li>
+          <li><b>Tap Find me</b> to spin back to the red pin (you)</li>
+          <li>Dotted line = where it's straight overhead · dark side = night</li>
+        </ul>
       </div>
       <ul class="rows" id="earthRows"></ul>
     </section>
@@ -666,16 +756,24 @@ PAGE = r"""<!DOCTYPE html>
         <div class="ar-start-card" id="arStartMobile">
           <div class="ar-start-icon"><span data-icon="camera"></span></div>
           <h2>See the planets through your camera</h2>
-          <p>Hold your phone up to the sky and MyView labels each planet, the Moon and the Sun right on the camera picture.</p>
+          <ul class="howto">
+            <li><b>Tap Start</b>, then allow the camera and motion sensors</li>
+            <li><b>Hold your phone up</b> to the sky to see the labels</li>
+            <li><b>Tap a planet's name</b> at the bottom for directions to it</li>
+            <li><b>Labels off?</b> Tap the sliders button to line them up</li>
+          </ul>
           <button class="btn" id="arStartBtn"><span data-icon="camera"></span>Start MyView</button>
-          <p class="ar-note" id="arNote">Your phone will ask to use the camera and motion sensors. The camera picture stays on your device — nothing is recorded or uploaded.</p>
+          <p class="ar-note" id="arNote">Nothing is recorded or uploaded.</p>
         </div>
         <!-- computers -->
         <div class="ar-start-card" id="arStartDesktop" hidden>
           <div class="ar-start-icon"><span data-icon="phone"></span></div>
           <h2>MyView works best on your phone</h2>
-          <p>To line labels up with the real sky, MyView uses your device's camera and motion sensors — things phones and tablets have but computers don't.
-             Open this page on your phone to use MyView to its full potential.</p>
+          <ul class="howto">
+            <li><b>Open this page on a phone or tablet</b> to use MyView</li>
+            <li>It needs a camera and motion sensors, which computers don't have</li>
+            <li><b>Copy the link</b> to send it to yourself</li>
+          </ul>
           <div class="ar-link"><span id="arPageUrl"></span><button class="btn ghost" id="arCopyBtn"><span data-icon="copy"></span>Copy link</button></div>
         </div>
       </div>
@@ -704,6 +802,10 @@ PAGE = r"""<!DOCTYPE html>
         <div class="title"><span class="js-icon"></span><span class="js-title">Looking up…</span></div>
         <div class="sub js-sub"></div>
       </div>
+      <button class="live-toggle compact" data-live aria-pressed="false" hidden>
+        <span class="lt-ic"><span data-icon="phoneTurn"></span></span>
+        <span class="lt-txt"><b class="lt-off">Turn with my phone</b><b class="lt-on">Following · tap to stop</b></span>
+      </button>
       <button class="pan l" id="panL" aria-label="Look left"><span data-icon="chevL"></span></button>
       <button class="pan r" id="panR" aria-label="Look right"><span data-icon="chevR"></span></button>
       <div class="ahead" id="ahead"><div class="dirline" id="aheadDir"></div><div class="what" id="aheadWhat"></div></div>
@@ -712,6 +814,12 @@ PAGE = r"""<!DOCTYPE html>
     <section class="sheet">
       <h2 id="cardsTitle">Tonight's sky</h2>
       <div class="cards" id="cards"></div>
+      <ul class="howto" aria-label="How to use the panoramic view">
+        <li><b>Drag the sky</b> or tap <b>‹ ›</b> to look around</li>
+        <li><b>Tap a card</b> to turn toward that planet</li>
+        <li><b>The small circle</b> shows which way you're facing</li>
+        <li class="only-live"><b>Tap Turn with my phone</b> and the view follows where you point</li>
+      </ul>
       <div class="foot">
         <span id="panoHint">Drag the sky to look around · tap a card to find a planet</span>
         <span class="js-credit">Cloud data from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></span>
@@ -739,6 +847,9 @@ const ICONS = {
   sunset: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M2 18h2M20 18h2M18.4 11.6l1.4-1.4M23 22H1M16 5l-4 4-4-4"/>',
   stars: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3M21 8v2M20 9h2"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  phoneTurn: '<rect x="8" y="4.5" width="8" height="15" rx="2"/><path d="M11 16.5h2"/><path d="M4.6 9a8.5 8.5 0 0 0 0 6"/><path d="M3.2 13.6l1.4 1.4 1.4-1.4"/><path d="M19.4 15a8.5 8.5 0 0 0 0-6"/><path d="M20.8 10.4 19.4 9l-1.4 1.4"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2v.3"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
@@ -777,13 +888,13 @@ function cleanData(d) {
   return {
     location: { name: cleanText(L.name) || 'Unknown location', lat: num(L.lat, -90, 90), lon: num(L.lon, -180, 180) },
     sky: ['daytime', 'twilight', 'dark'].includes(d.sky) ? d.sky : 'dark',
-    sun: { alt: num(d.sun && d.sun.alt, -90, 90, -90), az: num(d.sun && d.sun.az, 0, 360) },
+    sun: { alt: num(d.sun && d.sun.alt, -90, 90, -90), az: num(d.sun && d.sun.az, 0, 360), dist: num(d.sun && d.sun.dist, .9, 1.1, null) },
     moon_phase: d.moon_phase == null ? null : num(d.moon_phase, 0, 360),
     planets: d.planets
       .filter(p => p && PLANET_NAMES.includes(p.name))
       .map(p => {
         const alt = num(p.alt, -90, 90, -90);
-        return { name: p.name, color: safeColor(p.color), alt, az: num(p.az, 0, 360), up: alt > 0 };
+        return { name: p.name, color: safeColor(p.color), alt, az: num(p.az, 0, 360), dist: num(p.dist, .001, 60, null), up: alt > 0 };
       }),
   };
 }
@@ -867,7 +978,7 @@ const BODIES = [
 function altaz(body, when, obs) {
   const eq = Astronomy.Equator(body, when, obs, true, true);
   const hor = Astronomy.Horizon(when, obs, eq.ra, eq.dec, 'normal');
-  return { alt: hor.altitude, az: hor.azimuth };
+  return { alt: hor.altitude, az: hor.azimuth, dist: eq.dist };          // dist: how far away, in AU
 }
 function skyNow(l) {
   if (typeof Astronomy === 'undefined') throw new Error('the astronomy library didn’t load — check your internet connection');
@@ -879,7 +990,7 @@ function skyNow(l) {
     sky: sun.alt > 0 ? 'daytime' : sun.alt > -12 ? 'twilight' : 'dark',
     sun,
     moon_phase: Astronomy.MoonPhase(when),
-    planets: BODIES.map(([name, color]) => { const { alt, az } = altaz(name, when, obs); return { name, color, alt, az, up: alt > 0 }; }),
+    planets: BODIES.map(([name, color]) => { const { alt, az, dist } = altaz(name, when, obs); return { name, color, alt, az, dist, up: alt > 0 }; }),
   };
 }
 
@@ -1087,7 +1198,7 @@ function renderRows() {
   if (!data) return;
   const list = $('rows'), items = visibleList(), lvl = cloudLevel();
   if (!items.length) {
-    list.innerHTML = `<li class="empty">${icon('horizon')} No planets above the horizon right now. Tap the layers button to see where they are.</li>`;
+    list.innerHTML = `<li class="empty">${icon('horizon')} No planets above the horizon right now. ${window.innerWidth <= 760 ? 'Turn on <b>Show planets below the horizon</b> in Settings' : 'Tap the layers button'} to see where they are.</li>`;
     return;
   }
   list.innerHTML = '';
@@ -1222,7 +1333,7 @@ function drawDial() {
 function renderCards() {
   if (!data) return;
   const box = $('cards'), items = visibleList(), lvl = cloudLevel();
-  if (!items.length) { box.innerHTML = `<div class="empty">No planets above the horizon right now. Tap the layers button to see where they are.</div>`; return; }
+  if (!items.length) { box.innerHTML = `<div class="empty">No planets above the horizon right now. ${window.innerWidth <= 760 ? 'Turn on <b>Show planets below the horizon</b> in Settings' : 'Tap the layers button'} to see where they are.</div>`; return; }
   box.innerHTML = '';
   for (const p of items) {
     const b = document.createElement('button');
@@ -2220,7 +2331,7 @@ const LAND = /*LAND*/null;
 const globe = $('globe'), gctx = globe.getContext('2d');
 const earth = {
   lat0: 25, lon0: -40, centered: false,            // the middle of the view
-  vLat: 0, vLon: 0, drag: null, anim: null, sel: null,
+  vLat: 0, vLon: 0, drag: null, anim: null, sel: null, zoom: 0, zoomTo: 0, pinch: null,
   img: null, imgKey: '', mask: null, MW: 1024, MH: 512, raf: 0,
 };
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
@@ -2280,7 +2391,29 @@ function landMask() {                              // land drawn once on a flat 
 }
 function sunGround() { return data ? dirToGround(data.sun.alt, data.sun.az, data.location.lat, data.location.lon) : { lat: 0, lon: 0 }; }
 
-function renderGlobeImage(S) {                     // the shaded globe, pixel by pixel
+// ---- distances ----
+const AU_KM = 149597870.7, EARTH_R_KM = 6371, LIGHT_KM_S = 299792.458;
+function distShort(au) {
+  if (au == null) return '';
+  if (au < 0.01) return `${Math.round(au * AU_KM / 1000).toLocaleString()},000 km`;
+  return `${au < 10 ? au.toFixed(2) : au.toFixed(1)} AU`;
+}
+function distLong(au) {
+  if (au == null) return '';
+  const km = au * AU_KM, sec = km / LIGHT_KM_S;
+  const kmText = km < 1e6 ? `${Math.round(km / 1000).toLocaleString()},000 km`
+               : km < 1e9 ? `${(km / 1e6).toFixed(km < 1e8 ? 1 : 0)} million km` : `${(km / 1e9).toFixed(2)} billion km`;
+  const light = sec < 60 ? `${sec.toFixed(1)} seconds` : sec < 3600 ? `${(sec / 60).toFixed(sec < 600 ? 1 : 0)} minutes`
+              : `${Math.floor(sec / 3600)} h ${Math.round((sec % 3600) / 60)} min`;
+  return { km: kmText, light, short: distShort(au) };
+}
+// how far out to draw something when zoomed out: a log scale in Earth radii (Moon ≈ 1.8, Sun ≈ 4.4, Neptune ≈ 5.8)
+const distStep = au => Math.log10(Math.max(1.0001, au * AU_KM / EARTH_R_KM));
+const DIST_RINGS = [
+  { au: 384400 / AU_KM, label: 'Moon' }, { au: 1, label: '1 AU · Sun' }, { au: 5.2, label: '5 AU' }, { au: 30, label: '30 AU' },
+];
+
+function renderGlobeImage(S, sunV) {               // the shaded globe, pixel by pixel
   const mask = landMask(), sun = sunGround();
   const key = [S, earth.lat0.toFixed(2), earth.lon0.toFixed(2), sun.lat.toFixed(1), sun.lon.toFixed(1)].join();
   if (earth.img && earth.imgKey === key) return earth.img;
@@ -2289,6 +2422,8 @@ function renderGlobeImage(S) {                     // the shaded globe, pixel by
   const p0 = earth.lat0 * D2R, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
   const sp = sun.lat * D2R, sl = sun.lon * D2R;
   const sx = Math.cos(sp) * Math.cos(sl), sy = Math.cos(sp) * Math.sin(sl), sz = Math.sin(sp);
+  // half-way vector between the Sun and your eye, for the glint on the oceans
+  let hx = sunV.x, hy = sunV.y, hz = sunV.z + 1; const hl = Math.hypot(hx, hy, hz) || 1; hx /= hl; hy /= hl; hz /= hl;
   const r = S / 2, MW = earth.MW, MH = earth.MH;
   for (let j = 0; j < S; j++) {
     const y = (r - j - .5) / r;
@@ -2296,23 +2431,38 @@ function renderGlobeImage(S) {                     // the shaded globe, pixel by
       const xx = (i + .5 - r) / r, q = xx * xx + y * y;
       if (q > 1) continue;
       const z = Math.sqrt(1 - q);
-      const sinLat = z * sp0 + y * cp0, lat = Math.asin(sinLat);
+      const sinLat = z * sp0 + y * cp0, lat = Math.asin(sinLat), latD = lat * R2D;
       const lon = earth.lon0 * D2R + Math.atan2(xx, z * cp0 - y * sp0);
       const cl = Math.cos(lat), gx = cl * Math.cos(lon), gy = cl * Math.sin(lon);
       const lit = gx * sx + gy * sy + sinLat * sz;             // > 0 on the day side
-      const day = Math.max(0, Math.min(1, (lit + .08) / .16));
+      const day = Math.max(0, Math.min(1, (lit + .07) / .14));
       let mx = Math.floor(((lon * R2D + 540) % 360) / 360 * MW); if (mx >= MW) mx = MW - 1;
-      const my = Math.min(MH - 1, Math.max(0, Math.floor((90 - lat * R2D) / 180 * MH)));
-      const land = mask[my * MW + mx], ice = Math.abs(lat * R2D) > 64;
+      const my = Math.min(MH - 1, Math.max(0, Math.floor((90 - latD) / 180 * MH)));
+      const land = mask[my * MW + mx], aL = Math.abs(latD);
+      const n = ((mx * 73856093 ^ my * 19349663) >>> 0) % 1000 / 1000;        // fixed speckle per spot
       let rD, gD, bD, rN, gN, bN;
-      if (land) { if (ice) { rD = 214; gD = 224; bD = 236; rN = 44; gN = 52; bN = 70; }
-                  else     { rD = 92;  gD = 132; bD = 92;  rN = 26; gN = 40; bN = 36; } }
-      else      { rD = 24; gD = 64; bD = 128; rN = 8; gN = 16; bN = 40; }
-      const shade = .55 + .45 * z, k = (j * S + i) * 4;
-      px[k]     = (rN + (rD - rN) * day) * shade;
-      px[k + 1] = (gN + (gD - gN) * day) * shade;
-      px[k + 2] = (bN + (bD - bN) * day) * shade;
-      px[k + 3] = 255;
+      if (land) {
+        if (aL > 64) { rD = 222; gD = 230; bD = 240; rN = 40; gN = 48; bN = 66; }               // ice
+        else {
+          const dry = Math.max(0, 1 - Math.abs(aL - 24) / 12) * .75;                          // desert belts near 25°
+          const v = .92 + n * .14;
+          rD = (78 + 92 * dry) * v; gD = (124 + 30 * dry) * v; bD = (78 + 12 * dry) * v;
+          rN = 20; gN = 30; bN = 30;
+          if (n > .965 && aL < 62 && day < .5) { rN = 150; gN = 120; bN = 70; }               // city lights
+        }
+      } else {
+        const deep = .85 + .15 * z;
+        rD = 22 * deep; gD = 70 * deep; bD = 140 * deep; rN = 6; gN = 14; bN = 36;
+      }
+      const shade = .5 + .5 * z, k = (j * S + i) * 4;
+      let R_ = (rN + (rD - rN) * day) * shade, G_ = (gN + (gD - gN) * day) * shade, B_ = (bN + (bD - bN) * day) * shade;
+      const tw = Math.exp(-(lit * lit) / .004) * .35;                                          // warm glow at sunrise/sunset
+      R_ += 255 * tw * .55; G_ += 120 * tw * .55; B_ += 50 * tw * .55;
+      if (!land && day > 0) {
+        const sp_ = Math.max(0, xx * hx + y * hy + z * hz), g = Math.pow(sp_, 70) * 190 * day;
+        R_ += g; G_ += g * .95; B_ += g * .85;
+      }
+      px[k] = R_; px[k + 1] = G_; px[k + 2] = B_; px[k + 3] = 255;
     }
   }
   x.putImageData(im, 0, 0);
@@ -2324,8 +2474,31 @@ function earthBodies() {                           // the Sun, Moon and planets 
   if (!data) return [];
   const L = data.location;
   const list = data.planets.map(p => ({ ...p, g: dirToGround(p.alt, p.az, L.lat, L.lon) }));
-  list.push({ name: 'Sun', color: '#ffd35c', alt: data.sun.alt, az: data.sun.az, up: data.sun.alt > 0, g: sunGround(), sun: true });
+  list.push({ name: 'Sun', color: '#ffd35c', alt: data.sun.alt, az: data.sun.az, up: data.sun.alt > 0, dist: data.sun.dist, g: sunGround(), sun: true });
   return list;
+}
+
+function drawGlobeBody(x, y, r, b, dim) {               // a small lit planet, with rings for Saturn
+  gctx.globalAlpha = dim ? .35 : 1;
+  if (b.sun) {
+    const g = gctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+    g.addColorStop(0, 'rgba(255,225,140,.75)'); g.addColorStop(.35, 'rgba(255,200,90,.25)'); g.addColorStop(1, 'rgba(255,200,90,0)');
+    gctx.fillStyle = g; gctx.beginPath(); gctx.arc(x, y, r * 3.2, 0, Math.PI * 2); gctx.fill();
+  }
+  if (b.name === 'Saturn') {
+    gctx.strokeStyle = 'rgba(240,213,138,.75)'; gctx.lineWidth = Math.max(1, r * .35);
+    gctx.beginPath(); gctx.ellipse(x, y, r * 2, r * .7, -.35, Math.PI, Math.PI * 2); gctx.stroke();
+  }
+  const g = gctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
+  g.addColorStop(0, '#fff'); g.addColorStop(.25, b.color); g.addColorStop(1, b.sun ? '#f0a020' : 'rgba(0,0,0,.55)');
+  gctx.fillStyle = b.color; gctx.beginPath(); gctx.arc(x, y, r, 0, Math.PI * 2); gctx.fill();
+  gctx.fillStyle = g; gctx.beginPath(); gctx.arc(x, y, r, 0, Math.PI * 2); gctx.fill();
+  if (b.name === 'Saturn') {
+    gctx.strokeStyle = 'rgba(240,213,138,.9)';
+    gctx.beginPath(); gctx.ellipse(x, y, r * 2, r * .7, -.35, 0, Math.PI); gctx.stroke();
+  }
+  if (earth.sel === b.name) { gctx.strokeStyle = '#f2c46d'; gctx.lineWidth = 2; gctx.beginPath(); gctx.arc(x, y, r + 5, 0, Math.PI * 2); gctx.stroke(); }
+  gctx.globalAlpha = 1;
 }
 
 function drawGlobe() {
@@ -2333,100 +2506,151 @@ function drawGlobe() {
   const W = globe.width / dpr, H = globe.height / dpr;
   gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   gctx.clearRect(0, 0, W, H);
-  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .32, ORB = 1.36;
-  const t = performance.now() / 1000;
+  const t = earth.zoom, base = Math.min(W, H);
+  const cx = W / 2, cy = H / 2, R = base * .32 * (1 - .74 * t), OUT = base * .46;
+  const now = performance.now() / 1000;
 
-  // stars
-  gctx.fillStyle = 'rgba(255,255,255,.5)';
-  for (let i = 0; i < 70; i++) { const a = (i * 137.5) % 360, d = ((i * 53) % 100) / 100; gctx.globalAlpha = .25 + (i % 5) * .1;
-    gctx.fillRect(cx + Math.cos(a * D2R) * (R * 1.15 + d * W * .4), cy + Math.sin(a * D2R) * (R * 1.15 + d * H * .4), 1.2, 1.2); }
+  // stars (drift a little with the spin)
+  for (let i = 0; i < 90; i++) {
+    const a = (i * 137.5 + earth.lon0 * .15) * D2R, d = ((i * 53) % 100) / 100;
+    gctx.globalAlpha = .18 + (i % 5) * .09; gctx.fillStyle = i % 7 ? '#fff' : '#ffe3b0';
+    gctx.fillRect(cx + Math.cos(a) * (base * .2 + d * W * .55), cy + Math.sin(a) * (base * .2 + d * H * .55), i % 9 ? 1.1 : 1.8, i % 9 ? 1.1 : 1.8);
+  }
   gctx.globalAlpha = 1;
-  // glow
-  const glow = gctx.createRadialGradient(cx, cy, R * .95, cx, cy, R * 1.18);
-  glow.addColorStop(0, 'rgba(110,160,255,.35)'); glow.addColorStop(1, 'rgba(110,160,255,0)');
-  gctx.fillStyle = glow; gctx.beginPath(); gctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2); gctx.fill();
 
-  const bodies = earthBodies();
-  const placed = bodies.map(b => { const p = project(b.g.lat, b.g.lon); return { b, p, mx: cx + ORB * R * p.x, my: cy - ORB * R * p.y }; });
-  const behind = q => q.p.z < 0 && Math.hypot(q.mx - cx, q.my - cy) < R;
-  const markerR = q => q.b.sun ? 9 : q.b.name === 'Moon' ? 7 : 5;
-  const drawMarker = (q, dim) => {
-    gctx.globalAlpha = dim ? .35 : 1;
-    if (q.b.sun) { const g = gctx.createRadialGradient(q.mx, q.my, 0, q.mx, q.my, 22); g.addColorStop(0, 'rgba(255,211,92,.55)'); g.addColorStop(1, 'rgba(255,211,92,0)');
-      gctx.fillStyle = g; gctx.beginPath(); gctx.arc(q.mx, q.my, 22, 0, Math.PI * 2); gctx.fill(); }
-    gctx.fillStyle = q.b.color; gctx.beginPath(); gctx.arc(q.mx, q.my, markerR(q), 0, Math.PI * 2); gctx.fill();
-    if (earth.sel === q.b.name) { gctx.strokeStyle = '#f2c46d'; gctx.lineWidth = 2; gctx.beginPath(); gctx.arc(q.mx, q.my, markerR(q) + 5, 0, Math.PI * 2); gctx.stroke(); }
+  // distance rings fade in as you zoom out
+  const ringR = au => R + (OUT - R) * Math.max(0, (distStep(au) - 1) / 4.95);
+  if (t > .05) {
+    gctx.font = '600 10.5px system-ui, -apple-system, sans-serif'; gctx.textBaseline = 'middle';
+    for (const ring of DIST_RINGS) {
+      const rr = ringR(ring.au), a = Math.min(1, (t - .05) / .45);
+      gctx.globalAlpha = a; gctx.strokeStyle = 'rgba(160,190,255,.22)'; gctx.setLineDash([2, 5]); gctx.lineWidth = 1;
+      gctx.beginPath(); gctx.arc(cx, cy, rr, 0, Math.PI * 2); gctx.stroke(); gctx.setLineDash([]);
+    }
     gctx.globalAlpha = 1;
-  };
-  // markers hidden behind the Earth go first, so the globe covers them
-  placed.filter(behind).forEach(q => drawMarker(q, true));
+  }
 
-  const S = Math.min(560, Math.round(2 * R * Math.min(dpr, 1.5)));
+  const sunG = sunGround(), sunV = project(sunG.lat, sunG.lon);
+  // atmosphere glow, brighter toward the Sun
+  const glow = gctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.22);
+  glow.addColorStop(0, 'rgba(110,160,255,.42)'); glow.addColorStop(1, 'rgba(110,160,255,0)');
+  gctx.fillStyle = glow; gctx.beginPath(); gctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2); gctx.fill();
+
+  // where each body goes: at the "close" zoom they sit on a ring in their true 3D direction;
+  // zoomed out, they move out to their distance (and the view flattens so the rings read correctly)
+  const bodies = earthBodies();
+  const placed = bodies.map(b => {
+    const p = project(b.g.lat, b.g.lon), flat = Math.hypot(p.x, p.y) || 1e-6;
+    const near = R * 1.36, far = b.dist != null ? ringR(b.dist) : near;
+    const rr = near + (far - near) * t, len = rr * ((flat) * (1 - t) + t);
+    return { b, p, mx: cx + len * p.x / flat, my: cy - len * p.y / flat };
+  });
+  const behind = q => q.p.z < 0 && Math.hypot(q.mx - cx, q.my - cy) < R * 1.02;
+  const size = q => (q.b.sun ? 8 : q.b.name === 'Moon' ? 6 : q.b.name === 'Jupiter' || q.b.name === 'Saturn' ? 5.5 : 4.5) * (1 - .2 * t);
+  placed.filter(behind).forEach(q => drawGlobeBody(q.mx, q.my, size(q), q.b, true));
+
+  const S = Math.max(64, Math.min(560, Math.round(2 * R * Math.min(dpr, 1.5) / 16) * 16));
   gctx.imageSmoothingEnabled = true;
-  gctx.drawImage(renderGlobeImage(S), cx - R, cy - R, 2 * R, 2 * R);
+  gctx.drawImage(renderGlobeImage(S, sunV), cx - R, cy - R, 2 * R, 2 * R);
 
   // grid lines on the front side
-  gctx.strokeStyle = 'rgba(255,255,255,.12)'; gctx.lineWidth = 1;
-  const line = pts => { gctx.beginPath(); let on = false;
-    for (const [la, lo] of pts) { const p = project(la, lo); if (p.z > 0) { const X = cx + R * p.x, Y = cy - R * p.y; on ? gctx.lineTo(X, Y) : gctx.moveTo(X, Y); on = true; } else on = false; }
-    gctx.stroke(); };
-  for (let la = -60; la <= 60; la += 30) line(Array.from({ length: 73 }, (_, i) => [la, -180 + i * 5]));
-  for (let lo = -180; lo < 180; lo += 30) line(Array.from({ length: 37 }, (_, i) => [-90 + i * 5, lo]));
-  // rim
-  gctx.strokeStyle = 'rgba(160,190,255,.35)'; gctx.beginPath(); gctx.arc(cx, cy, R, 0, Math.PI * 2); gctx.stroke();
+  if (R > 50) {
+    gctx.strokeStyle = 'rgba(255,255,255,.09)'; gctx.lineWidth = 1;
+    const line = pts => { gctx.beginPath(); let on = false;
+      for (const [la, lo] of pts) { const p = project(la, lo); if (p.z > 0) { const X = cx + R * p.x, Y = cy - R * p.y; on ? gctx.lineTo(X, Y) : gctx.moveTo(X, Y); on = true; } else on = false; }
+      gctx.stroke(); };
+    for (let la = -60; la <= 60; la += 30) line(Array.from({ length: 73 }, (_, i) => [la, -180 + i * 5]));
+    for (let lo = -180; lo < 180; lo += 30) line(Array.from({ length: 37 }, (_, i) => [-90 + i * 5, lo]));
+  }
+  // rim light on the day side
+  const rim = gctx.createLinearGradient(cx - sunV.x * R, cy + sunV.y * R, cx + sunV.x * R, cy - sunV.y * R);
+  rim.addColorStop(0, 'rgba(140,180,255,.05)'); rim.addColorStop(1, 'rgba(170,205,255,.6)');
+  gctx.strokeStyle = rim; gctx.lineWidth = 1.5; gctx.beginPath(); gctx.arc(cx, cy, R, 0, Math.PI * 2); gctx.stroke();
 
-  // planets on the near side: a line from the spot where they're overhead
+  // the near side: a dotted line from the spot where each body is overhead
   const front = placed.filter(q => !behind(q));
   for (const q of front) {
     if (q.p.z > 0) {
-      const gx = cx + R * q.p.x, gy = cy - R * q.p.y;
-      gctx.strokeStyle = earth.sel === q.b.name ? 'rgba(242,196,109,.9)' : 'rgba(255,255,255,.35)';
+      const gx = cx + R * q.p.x, gy = cy - R * q.p.y, on = earth.sel === q.b.name;
+      gctx.strokeStyle = on ? 'rgba(242,196,109,.95)' : 'rgba(255,255,255,' + (.32 - .18 * t) + ')';
+      gctx.lineWidth = on ? 1.5 : 1;
       gctx.setLineDash([3, 4]); gctx.beginPath(); gctx.moveTo(gx, gy); gctx.lineTo(q.mx, q.my); gctx.stroke(); gctx.setLineDash([]);
-      gctx.fillStyle = q.b.color; gctx.beginPath(); gctx.arc(gx, gy, 2.5, 0, Math.PI * 2); gctx.fill();
+      gctx.fillStyle = q.b.color; gctx.beginPath(); gctx.arc(gx, gy, 2.2, 0, Math.PI * 2); gctx.fill();
     }
-    drawMarker(q, q.p.z < 0);
+    drawGlobeBody(q.mx, q.my, size(q), q.b, q.p.z < 0 && t < .5);
   }
-  // labels: try each side of the dot and keep the first spot that's on screen and free
-  gctx.font = '600 12px system-ui, -apple-system, sans-serif'; gctx.textBaseline = 'middle';
-  const boxes = placed.map(q => ({ x: q.mx - markerR(q), y: q.my - markerR(q), w: 2 * markerR(q), h: 2 * markerR(q) }));
+
+  // labels: name with the distance under it, placed where they fit
+  const boxes = placed.map(q => ({ x: q.mx - size(q) - 2, y: q.my - size(q) - 2, w: 2 * size(q) + 4, h: 2 * size(q) + 4 }));
   const free = r => r.x >= 2 && r.x + r.w <= W - 2 && r.y >= 2 && r.y + r.h <= H - 2 &&
     !boxes.some(b => r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y);
-  for (const q of [...front].sort((a, b) => (b.b.sun ? 1 : 0) - (a.b.sun ? 1 : 0) || (earth.sel === b.b.name) - (earth.sel === a.b.name))) {
-    const w = gctx.measureText(q.b.name).width + 4, h = 15, m = markerR(q) + 5, out = q.mx >= cx ? 1 : -1;
+  // ring labels go where nothing else is
+  if (t > .05) {
+    gctx.font = '600 10.5px system-ui, -apple-system, sans-serif'; gctx.textAlign = 'left';
+    gctx.globalAlpha = Math.min(1, (t - .05) / .45);
+    for (const ring of DIST_RINGS) {
+      const rr = ringR(ring.au), w = gctx.measureText(ring.label).width + 6, h = 14;
+      for (const deg of [-62, -118, 62, 118, -90, 90, -35, -145, 35, 145, 0, 180]) {
+        const a = deg * D2R, bx = cx + Math.cos(a) * rr - w / 2, by = cy + Math.sin(a) * rr - h / 2, box = { x: bx, y: by, w, h };
+        if (free(box)) { boxes.push(box); gctx.fillStyle = 'rgba(5,7,15,.75)'; gctx.fillRect(bx, by, w, h);
+          gctx.fillStyle = 'rgba(180,200,255,.7)'; gctx.fillText(ring.label, bx + 3, by + h / 2); break; }
+      }
+    }
+    gctx.globalAlpha = 1;
+  }
+  const order = [...front].sort((a, b) => (earth.sel === b.b.name) - (earth.sel === a.b.name) || (b.b.sun ? 1 : 0) - (a.b.sun ? 1 : 0));
+  gctx.textBaseline = 'middle';
+  for (const q of order) {
+    const dim = q.p.z < 0 && t < .5, on = earth.sel === q.b.name;
+    const sub = t > .2 || on ? distShort(q.b.dist) : '';
+    gctx.font = '600 12px system-ui, -apple-system, sans-serif'; const w1 = gctx.measureText(q.b.name).width;
+    gctx.font = '500 10.5px system-ui, -apple-system, sans-serif'; const w2 = sub ? gctx.measureText(sub).width : 0;
+    const w = Math.max(w1, w2) + 4, h = sub ? 27 : 15, m = size(q) + 5, out = q.mx >= cx ? 1 : -1;
     const right = [q.mx + m, q.my - h / 2], left = [q.mx - m - w, q.my - h / 2];
-    const cands = [out > 0 ? right : left, out > 0 ? left : right, [q.mx - w / 2, q.my - m - h], [q.mx - w / 2, q.my + m],
-      [right[0], right[1] - h], [left[0], left[1] - h], [right[0], right[1] + h], [left[0], left[1] + h]];
+    const first = out > 0 ? right : left, second = out > 0 ? left : right;
+    const cands = [first, second, [q.mx - w / 2, q.my - m - h], [q.mx - w / 2, q.my + m]];
+    for (const k of [.6, -.6, 1.2, -1.2, 1.8, -1.8]) cands.push([first[0], first[1] + h * k], [second[0], second[1] + h * k]);
+    for (const k of [1, -1]) cands.push([q.mx - w / 2, q.my + k * (m + h * 1.2) - (k < 0 ? h : 0)]);
     let spot = cands.map(([x, y]) => ({ x, y, w, h })).find(free);
+    if (!spot && dim) continue;                                    // no room: skip faded labels
     if (!spot) { const [x, y] = cands[0]; spot = { x: Math.max(2, Math.min(W - w - 2, x)), y, w, h }; }
     boxes.push(spot);
-    gctx.fillStyle = q.p.z < 0 ? 'rgba(244,241,234,.5)' : earth.sel === q.b.name ? '#f2c46d' : 'rgba(244,241,234,.92)';
-    gctx.fillText(q.b.name, spot.x + 2, spot.y + h / 2);
+    const al = right[0] === spot.x || spot.x > q.mx ? 'left' : spot.x + w < q.mx ? 'right' : 'center';
+    const tx = al === 'left' ? spot.x + 2 : al === 'right' ? spot.x + w - 2 : spot.x + w / 2;
+    gctx.textAlign = al;
+    gctx.font = '600 12px system-ui, -apple-system, sans-serif';
+    gctx.fillStyle = dim ? 'rgba(244,241,234,.5)' : on ? '#f2c46d' : 'rgba(244,241,234,.95)';
+    gctx.fillText(q.b.name, tx, spot.y + 7.5);
+    if (sub) { gctx.font = '500 10.5px system-ui, -apple-system, sans-serif'; gctx.fillStyle = dim ? 'rgba(244,241,234,.3)' : 'rgba(244,241,234,.58)'; gctx.fillText(sub, tx, spot.y + 20); }
   }
+  gctx.textAlign = 'left';
 
   // you are here: shows up whenever your side of the globe faces you
   if (data) {
     const L = data.location, p = project(L.lat, L.lon);
     if (p.z > 0) {
-      const X = cx + R * p.x, Y = cy - R * p.y, pulse = (t % 1.6) / 1.6;
+      const X = cx + R * p.x, Y = cy - R * p.y, pulse = (now % 1.6) / 1.6, s = Math.max(.6, 1 - .5 * t);
       gctx.strokeStyle = `rgba(255,107,90,${1 - pulse})`; gctx.lineWidth = 2;
-      gctx.beginPath(); gctx.arc(X, Y, 6 + pulse * 16, 0, Math.PI * 2); gctx.stroke();
+      gctx.beginPath(); gctx.arc(X, Y, (6 + pulse * 16) * s, 0, Math.PI * 2); gctx.stroke();
       gctx.fillStyle = '#ff6b5a'; gctx.strokeStyle = '#fff'; gctx.lineWidth = 2;
-      gctx.beginPath(); gctx.arc(X, Y, 6, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
-      const label = 'You · ' + (L.name || '').split(',')[0];
-      gctx.font = '700 12px system-ui, -apple-system, sans-serif';
-      const w = gctx.measureText(label).width + 16;
-      const bx = Math.max(4, Math.min(W - w - 4, X - w / 2)), by = Y - 34;
-      gctx.globalAlpha = Math.min(1, p.z * 4);
-      gctx.fillStyle = 'rgba(5,7,15,.82)'; gctx.beginPath(); gctx.roundRect ? gctx.roundRect(bx, by, w, 22, 11) : gctx.rect(bx, by, w, 22); gctx.fill();
-      gctx.strokeStyle = 'rgba(255,107,90,.7)'; gctx.lineWidth = 1; gctx.stroke();
-      gctx.fillStyle = '#fff'; gctx.fillText(label, bx + 8, by + 11);
-      gctx.globalAlpha = 1;
+      gctx.beginPath(); gctx.arc(X, Y, 6 * s, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
+      if (t < .6) {
+        const label = 'You · ' + (L.name || '').split(',')[0];
+        gctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        const w = gctx.measureText(label).width + 16;
+        const bx = Math.max(4, Math.min(W - w - 4, X - w / 2)), by = Y - 34;
+        gctx.globalAlpha = Math.min(1, p.z * 4) * Math.min(1, (.6 - t) / .2);
+        gctx.fillStyle = 'rgba(5,7,15,.85)'; gctx.beginPath(); gctx.roundRect ? gctx.roundRect(bx, by, w, 22, 11) : gctx.rect(bx, by, w, 22); gctx.fill();
+        gctx.strokeStyle = 'rgba(255,107,90,.7)'; gctx.lineWidth = 1; gctx.stroke();
+        gctx.fillStyle = '#fff'; gctx.fillText(label, bx + 8, by + 11);
+        gctx.globalAlpha = 1;
+      }
     }
   }
   earth.placed = placed.map(q => ({ name: q.b.name, x: q.mx, y: q.my, behind: behind(q) }));
 }
 
-function earthLoop() {                             // keeps the "you" marker pulsing and the spin smooth
+function earthLoop() {                             // keeps the "you" marker pulsing and the spin and zoom smooth
   cancelAnimationFrame(earth.raf);
   if (tab !== 'earth' || document.hidden) return;
   if (!earth.drag && !earth.anim && (Math.abs(earth.vLon) > .01 || Math.abs(earth.vLat) > .01)) {
@@ -2438,8 +2662,14 @@ function earthLoop() {                             // keeps the "you" marker pul
     earth.lat0 = a.lat + (a.toLat - a.lat) * e; earth.lon0 = wrap180(a.lon + a.dLon * e);
     if (k >= 1) earth.anim = null;
   }
+  earth.zoom += (earth.zoomTo - earth.zoom) * .18;
+  if (Math.abs(earth.zoomTo - earth.zoom) < .002) earth.zoom = earth.zoomTo;
   drawGlobe();
   earth.raf = requestAnimationFrame(earthLoop);
+}
+function setZoom(z) {
+  earth.zoomTo = Math.max(0, Math.min(1, z));
+  $('earthIn').disabled = earth.zoomTo <= 0; $('earthOut').disabled = earth.zoomTo >= 1;
 }
 function spinTo(lat, lon) {
   earth.vLat = earth.vLon = 0;
@@ -2449,25 +2679,35 @@ function earthSelect(name) {
   earth.sel = earth.sel === name ? null : name;
   const b = earthBodies().find(q => q.name === name);
   if (earth.sel && b) spinTo(b.g.lat, b.g.lon);
-  renderEarthRows();
+  renderEarthRows(); renderGlobeInfo();
+}
+function renderGlobeInfo() {                       // a little card on the globe for the picked planet
+  const box = $('globeInfo'), b = earth.sel && earthBodies().find(q => q.name === earth.sel);
+  if (!b) { box.hidden = true; return; }
+  const d = distLong(b.dist);
+  box.innerHTML = `<b>${esc(b.name)}</b>` + (d ? `<span>${esc(d.km)} away</span><span>Its light takes ${esc(d.light)} to reach you</span>` : '') +
+    `<span>Overhead at ${latText(b.g.lat)}, ${lonText(b.g.lon)}</span>`;
+  box.hidden = false;
 }
 const latText = v => `${Math.abs(Math.round(v))}° ${v >= 0 ? 'N' : 'S'}`;
 const lonText = v => `${Math.abs(Math.round(v))}° ${v >= 0 ? 'E' : 'W'}`;
 function renderEarthRows() {
   if (!data) return;
   const list = $('earthRows');
-  const bodies = earthBodies().sort((a, b) => (a.sun ? 1 : 0) - (b.sun ? 1 : 0) || b.alt - a.alt);
+  const bodies = earthBodies().sort((a, b) => (a.sun ? 1 : 0) - (b.sun ? 1 : 0) || (a.dist ?? 99) - (b.dist ?? 99) || b.alt - a.alt);
   list.innerHTML = '';
   for (const p of bodies) {
     const li = document.createElement('li');
     li.className = 'prow' + (earth.sel === p.name ? ' on' : '');
     const from = p.up ? `From you: ${DIR_LONG[dirIdx(p.az)]}, ${heightWords(p.alt)}` : 'Below your horizon';
+    const d = distLong(p.dist);
     li.innerHTML = `<div>${p.sun ? `<span class="sun-dot"></span>` : planetIcon(p)}</div>
-      <div><div class="nm">${esc(p.name)}</div><div class="wh">Overhead at ${latText(p.g.lat)}, ${lonText(p.g.lon)}<br>${esc(from)}</div></div>
-      <span class="pill">${p.up ? Math.round(p.alt) + '° up' : 'down'}</span>`;
+      <div><div class="nm">${esc(p.name)}</div><div class="wh">${d ? esc(d.km) + ' away · light takes ' + esc(d.light) + '<br>' : ''}Overhead at ${latText(p.g.lat)}, ${lonText(p.g.lon)} · ${esc(from)}</div></div>
+      <span class="pill">${d ? esc(d.short) : p.up ? Math.round(p.alt) + '° up' : 'down'}</span>`;
     li.addEventListener('click', () => earthSelect(p.name));
     list.appendChild(li);
   }
+  renderGlobeInfo();
 }
 function earthCenterOnMe() { if (data) spinTo(data.location.lat, data.location.lon); }
 function earthResize() {
@@ -2476,20 +2716,34 @@ function earthResize() {
   earth.img = null;
 }
 
-// spin by dragging (mouse or finger); tap a planet to pick it
+// spin by dragging (mouse or finger), pinch or scroll to zoom, tap a planet to pick it
+const touches = new Map();
 globe.addEventListener('pointerdown', e => {
   globe.setPointerCapture(e.pointerId);
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   earth.anim = null; earth.vLat = earth.vLon = 0;
-  earth.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), last: performance.now() };
+  if (touches.size === 2) {                          // two fingers: pinch to zoom
+    const [a, b] = [...touches.values()];
+    earth.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: earth.zoomTo }; earth.drag = null; return;
+  }
+  earth.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, last: performance.now() };
 });
 globe.addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (earth.pinch && touches.size >= 2) {
+    const [a, b] = [...touches.values()];
+    setZoom(earth.pinch.z + (1 - Math.hypot(a.x - b.x, a.y - b.y) / earth.pinch.d) * 1.4);
+    earth.zoom = earth.zoomTo; return;
+  }
   const d = earth.drag; if (!d) return;
-  const R = Math.min(globe.clientWidth, globe.clientHeight) * .32;
+  const R = Math.min(globe.clientWidth, globe.clientHeight) * .32;            // spin speed stays the same at every zoom
   const dLon = -(e.clientX - d.x) / R * R2D, dLat = (e.clientY - d.y) / R * R2D;
   earth.lon0 = wrap180(earth.lon0 + dLon); earth.lat0 = Math.max(-80, Math.min(80, earth.lat0 + dLat));
   earth.vLon = dLon; earth.vLat = dLat; d.x = e.clientX; d.y = e.clientY; d.last = performance.now();
 });
 const endGlobeDrag = e => {
+  touches.delete(e.pointerId);
+  if (earth.pinch) { if (touches.size < 2) earth.pinch = null; earth.drag = null; return; }
   const d = earth.drag; earth.drag = null; if (!d) return;
   if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) {         // a tap, not a spin
     earth.vLat = earth.vLon = 0;
@@ -2500,12 +2754,18 @@ const endGlobeDrag = e => {
   else if (Math.abs(earth.vLon) + Math.abs(earth.vLat) > 8) { earth.vLon *= .5; earth.vLat *= .5; }
 };
 globe.addEventListener('pointerup', endGlobeDrag);
-globe.addEventListener('pointercancel', () => { earth.drag = null; });
+globe.addEventListener('pointercancel', e => { touches.delete(e.pointerId); earth.drag = null; if (touches.size < 2) earth.pinch = null; });
+globe.addEventListener('wheel', e => { e.preventDefault(); setZoom(earth.zoomTo + e.deltaY * .0015); }, { passive: false });
 globe.addEventListener('keydown', e => {
   const k = { ArrowLeft: [0, -15], ArrowRight: [0, 15], ArrowUp: [10, 0], ArrowDown: [-10, 0] }[e.key];
   if (k) { e.preventDefault(); spinTo(earth.lat0 + k[0], earth.lon0 + k[1]); }
+  if (e.key === '-' || e.key === '_') setZoom(earth.zoomTo + .25);
+  if (e.key === '+' || e.key === '=') setZoom(earth.zoomTo - .25);
 });
 $('earthMe').addEventListener('click', earthCenterOnMe);
+$('earthOut').addEventListener('click', () => setZoom(earth.zoomTo + .34));
+$('earthIn').addEventListener('click', () => setZoom(earth.zoomTo - .34));
+setZoom(0);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab === 'earth') earthLoop(); });
 
 
@@ -2580,6 +2840,29 @@ $('locClose').addEventListener('click', () => { $('locForm').hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('setSheet').hidden) closeSettings(); if (window.innerWidth <= 760) $('locForm').hidden = true; } });
 if (MODE !== 'pages') $$('.js-updates').forEach(el => el.remove());   // the Pi only serves the app page
 syncSettings();
+
+// press animation: a quick gold ring on anything you tap or click
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('button, .btn, .prow, .set-row, .set-link, .card, .ol-card, summary, .subtab');
+  if (!el || el.disabled) return;
+  el.classList.remove('pressed'); void el.offsetWidth; el.classList.add('pressed');
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = document.activeElement; if (!el || !el.matches || !el.matches('button, .btn, summary')) return;
+  el.classList.remove('pressed'); void el.offsetWidth; el.classList.add('pressed');
+});
+document.addEventListener('animationend', e => { if (e.animationName === 'press-ring') e.target.closest('.pressed')?.classList.remove('pressed'); });
+// show the "Tap Live" tips only on devices that have Live
+const syncLiveTips = () => {
+  const cb = $('compassBtn'), on = cb.getAttribute('aria-pressed') === 'true';
+  document.body.classList.toggle('has-live', !cb.hidden);
+  $$('[data-live]').forEach(b => { b.hidden = cb.hidden; b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? 'Following your phone. Tap to stop.' : 'Turn with my phone: the view follows where you point your phone'); });
+};
+$$('[data-live]').forEach(b => b.addEventListener('click', () => $('compassBtn').click()));   // same tap, so iPhone still asks for motion access
+new MutationObserver(syncLiveTips).observe($('compassBtn'), { attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
+syncLiveTips();
 
 // ================= update loop =================
 let firstData = true;

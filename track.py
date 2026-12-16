@@ -52,10 +52,10 @@ def _height(alt):
 
 
 def _altaz(key, t):
-    alt, az, _ = _home.at(t).observe(_eph[key]).apparent().altaz()
+    alt, az, dist = _home.at(t).observe(_eph[key]).apparent().altaz()
     # float() turns Skyfield's NumPy numbers into plain Python numbers,
     # so the results can be sent to the web page as JSON
-    return float(alt.degrees), float(az.degrees)
+    return float(alt.degrees), float(az.degrees), float(dist.au)
 
 
 def sky_now():
@@ -68,12 +68,12 @@ def sky_now():
       "sun": {"alt": .., "az": ..},
       "moon_phase": 0-360 (0 new, 90 first quarter, 180 full, 270 last quarter),
       "planets": [ {name, short, color, alt, az, up, dir_short, dir_long,
-                    height_short, height_long, hint}, ... ]
+                    height_short, height_long, hint, dist (AU)}, ... ]
     }
     """
     t = _ts.now()
 
-    sun_alt, sun_az = _altaz("sun", t)
+    sun_alt, sun_az, sun_dist = _altaz("sun", t)
     moon_phase = float(almanac.moon_phase(_eph, t).degrees)   # angle between Moon and Sun
     if sun_alt > 0:
         sky = "daytime"
@@ -84,7 +84,7 @@ def sky_now():
 
     planets = []
     for name, short, key, color in PLANETS:
-        alt, az = _altaz(key, t)
+        alt, az, dist = _altaz(key, t)
         up = alt > 0
         d = round(az / 45) % 8
         h_short, h_long = _height(alt)
@@ -94,6 +94,7 @@ def sky_now():
             "color": color,
             "alt": round(alt, 1),
             "az": round(az, 1),
+            "dist": round(dist, 6),          # distance from you, in AU (1 AU = Earth to Sun)
             "up": up,
             "dir_short": DIRS_SHORT[d],
             "dir_long": DIRS_LONG[d],
@@ -106,7 +107,7 @@ def sky_now():
         "location": {"name": LOCATION_NAME, "lat": LAT, "lon": LON},
         "time": datetime.now().strftime("%-I:%M %p"),
         "sky": sky,
-        "sun": {"alt": round(sun_alt, 1), "az": round(sun_az, 1)},
+        "sun": {"alt": round(sun_alt, 1), "az": round(sun_az, 1), "dist": round(sun_dist, 6)},
         "moon_phase": round(moon_phase, 1),
         "planets": planets,
     }
