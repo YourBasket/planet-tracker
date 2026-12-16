@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What's new · Overhead</title>
+<meta name="description" content="Update notes for Overhead, the planet tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root { --bg: #05070f; --panel: #0d111c; --panel-2: #141a28; --ink: #f4f1ea; --mute: rgba(244,241,234,.66);
+          --faint: rgba(244,241,234,.42); --line: rgba(244,241,234,.11); --gold: #f2c46d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+         font-family: "Avenir Next", "Segoe UI Variable", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; background: rgba(5,7,15,.97);
+         padding: max(10px, env(safe-area-inset-top)) 14px 10px; border-bottom: 1px solid var(--line); }
+  .back { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 10px; border-radius: 22px;
+          border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .back svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .bar img { width: 32px; height: 32px; border-radius: 9px; margin-left: auto; }
+  main { max-width: 680px; margin: 0 auto; padding: 22px 16px calc(40px + env(safe-area-inset-bottom)); }
+  h1 { margin: 4px 4px 6px; font-size: 1.9rem; letter-spacing: -.015em; }
+  .lead { margin: 0 4px 22px; color: var(--mute); line-height: 1.5; }
+  .rel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 8px; margin-bottom: 14px; }
+  .rel.new { border-color: rgba(242,196,109,.45); }
+  .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tag { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px;
+         background: var(--gold); color: #1a1406; }
+  .date { color: var(--faint); font-size: .85rem; }
+  h2 { margin: 0; font-size: 1.2rem; flex-basis: 100%; }
+  .rel.new h2 { flex-basis: auto; }
+  h3 { margin: 18px 0 0; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+  ul { margin: 12px 0 10px; padding: 0; list-style: none; display: grid; gap: 10px; }
+  li { position: relative; padding-left: 20px; line-height: 1.5; color: var(--mute); }
+  li::before { content: ''; position: absolute; left: 4px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  li b { color: var(--ink); font-weight: 600; }
+  footer { color: var(--faint); font-size: .85rem; line-height: 1.5; padding: 8px 4px; }
+  footer a { color: var(--mute); }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <a class="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to Overhead</a>
+    <img src="icons/apple-touch-icon.png" alt="">
+  </header>
+
+  <main>
+    <h1>What's new</h1>
+    <p class="lead">Everything that's changed in Overhead, newest first. If you added Overhead to your Home Screen,
+      updates arrive by themselves the next time you open it with internet.</p>
+
+    <section class="rel new">
+      <div class="head"><span class="tag">New</span><h2>Earth view, a new look for phones, and more</h2><span class="date">December 16, 2026</span></div>
+
+      <h3>New: Earth tab</h3>
+      <ul>
+        <li><b>Spin a globe</b> with the planets, the Moon and the Sun around it, each in the direction it really is from Earth. Drag to spin it, or use the arrow keys on a computer.</li>
+        <li><b>See where each planet is overhead.</b> A dotted line drops from every planet to the spot on Earth where it's straight up. The list gives that spot and where to look from where you are.</li>
+        <li><b>You're on the map.</b> A pulsing red pin marks your location whenever it spins into view. Tap <b>Find me</b> to spin straight back to it.</li>
+        <li><b>Real day and night.</b> The globe's dark side matches where it's night right now. Tap a planet, on the globe or in the list, to spin to the place it's overhead.</li>
+        <li>Works offline, and on the Raspberry Pi page too.</li>
+      </ul>
+
+      <h3>A new look for phones</h3>
+      <ul>
+        <li><b>Tabs at the bottom</b>, where your thumb can reach them. <b>Compass</b> is the big round button in the middle, with Panoramic and MyView on the left and Earth and Sky Status on the right.</li>
+        <li><b>A cleaner top bar.</b> Your location is on the left, with Live, Install and Settings on the right.</li>
+        <li><b>One-line sky report</b> under the top bar, like "Clear, dark sky · 12% clouds · 6 planets up".</li>
+        <li><b>Live view is easier to find.</b> Tap <b>Live</b> and the Compass and Panoramic views turn as you turn your phone. A red dot shows it's on.</li>
+        <li><b>New Settings sheet</b> for showing planets below the horizon and for night vision.</li>
+        <li><b>Location opens from the bottom</b> as a sheet, so it's easy to reach with one hand.</li>
+        <li><b>Bigger buttons</b> everywhere, including the arrows for turning the Panoramic view, plus an "Up now" heading over the Compass list.</li>
+      </ul>
+
+      <h3>Weather</h3>
+      <ul>
+        <li><b>Cloud cover is always on.</b> No more switch: the weather is built into every view.</li>
+        <li><b>Tap any hour</b> in "Next 24 hours" on Sky Status → Tonight to see its cloud cover and whether it's good for viewing.</li>
+      </ul>
+
+      <h3>Location and installing</h3>
+      <ul>
+        <li><b>The location button shows your city</b> on every device, or "Set location" before you've picked one.</li>
+        <li><b>Install steps pop up by themselves</b> on phones that don't have Overhead yet. On Android, it can install in one tap.</li>
+        <li><b>Clearer install steps.</b> Each step now shows a picture of the button to tap.</li>
+      </ul>
+
+      <h3>Also new</h3>
+      <ul>
+        <li><b>This page!</b> Find it under Settings → What's new on a phone, or at the bottom of the Compass tab on a computer. It works offline too.</li>
+      </ul>
+    </section>
+
+    <section class="rel">
+      <div class="head"><h2>Overhead becomes an app</h2></div>
+      <ul>
+        <li><b>The planet tracker is now called Overhead</b>, with its own icon.</li>
+        <li><b>Add it to your Home Screen</b> from Safari or Chrome. It opens full screen and works offline. No App Store needed.</li>
+      </ul>
+    </section>
+
+    <section class="rel">
+      <div class="head"><h2>MyView</h2></div>
+      <ul>
+        <li><b>See the planets through your camera.</b> Hold your phone up to the sky and each planet, the Moon and the Sun get labeled on the picture.</li>
+        <li><b>Turn-by-turn help</b> to find any planet, like "Mars: turn left 30° · tilt up 14°".</li>
+        <li>The camera picture stays on your phone. Nothing is recorded or uploaded.</li>
+      </ul>
+    </section>
+
+    <section class="rel">
+      <div class="head"><h2>Sky Status</h2></div>
+      <ul>
+        <li><b>Planets:</b> when each planet is next visible from where you are.</li>
+        <li><b>Tonight:</b> the best time to look, a planner showing when each planet is up, and the next 24 hours of cloud cover.</li>
+      </ul>
+    </section>
+
+    <section class="rel">
+      <div class="head"><h2>The first web version</h2></div>
+      <ul>
+        <li><b>Compass and Panoramic views</b> show where every planet is in your sky right now.</li>
+        <li><b>Moon phase</b>, cleaner icons, and a red <b>night vision</b> mode for stargazing.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Overhead is a fun little vibe-coded project. Planet positions come from
+      Astronomy Engine, and weather comes from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.
+    </footer>
+  </main>
+</body>
+</html>

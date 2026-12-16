@@ -1,7 +1,7 @@
-// sw.js - keeps a copy of Overhead on the phone (built by build_ui.py, version d353e4bfce32)
-const CACHE = 'planets-d353e4bfce32';
+// sw.js - keeps a copy of Overhead on the phone (built by build_ui.py, version 97700c390593)
+const CACHE = 'planets-97700c390593';
 const LIB = 'https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
+const SHELL = ['./', './index.html', './updates.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
                './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
@@ -23,10 +23,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.mode === 'navigate' && url.origin === location.origin) {
-    // the page: try the internet first (so updates show up), use the saved copy when offline
+    // pages: try the internet first (so updates show up), use the saved copy when offline
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res;
-    }).catch(() => caches.match('./index.html')));
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));
     return;
   }
   if (url.origin === location.origin || req.url === LIB) {

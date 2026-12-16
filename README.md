@@ -28,6 +28,9 @@ A top-down sky dial: the center is straight overhead and the edge is the horizon
 **Panoramic**
 A 360° view of the horizon, as if you're standing outside turning your head. Drag (or use the arrows or keyboard) to look around. A gold marker shows the direction you're facing, and an **"Ahead of you"** readout lists every planet within 30° of it. Planet cards at the bottom glide the view to a planet when tapped. A mini-map in the corner shows which part of the sky you're looking at.
 
+**Earth**
+A globe you can spin by dragging (or with the arrow keys). The Sun, Moon and planets float around it in the direction they really are from Earth, and a dotted line drops from each one to the spot where it's straight overhead. Day and night match the real Sun. A pulsing red pin marks your location whenever it spins into view, and **Find me** spins back to it. Tap a planet, on the globe or in the list, to spin to where it's overhead. The list gives that spot's latitude and longitude and where to look from your location. It works on both the web app and the Pi page.
+
 **MyView** (phones and tablets only)
 Point your phone at the sky and every planet, the Moon and the Sun are labeled on the live camera picture. It also has:
 - a horizon line with N/E/S/W markers drawn over the picture, and arrows at the screen edge pointing to off-screen planets
@@ -47,23 +50,30 @@ Tells you when planets are actually visible, using position, darkness and the cl
   - current conditions (dark sky or twilight, cloud cover now, when it gets dark)
   - **Best time tonight:** the hour with the most planets visible, and which ones
   - **Tonight's planner:** a sunset-to-sunrise timeline with a sky row (twilight, darkness, clouds), a row per planet showing when it's up and when it's visible, rise/highest/set times, the best hour highlighted and a "now" line
-  - a 24-hour cloud forecast strip
+  - a 24-hour cloud forecast strip (tap an hour to see its cloud cover and whether it's good for viewing)
   - **How "visible" is decided:** a planet counts as visible when it's at least **5° above the horizon**, the sky is **dark** (the Sun 6° or more below the horizon; the Moon counts any time it's up), and **cloud cover is under 50%**. It checks up to 7 days ahead.
 
 ### Top bar (shared by every tab)
 
 | Button | What it does |
 |---|---|
-| 📍 Location | Uses your phone's location (rounded to about 1 km for privacy) or coordinates you type in. Remembered on your device. |
-| ☁️ Cloud cover | Uses the live cloud forecast in the status and fades planets when it's cloudy |
-| Layers | Also shows planets that are below the horizon |
-| ➤ Phone compass | (Phones) Turns the Compass dial and the Panoramic view to match where your phone points |
-| 👁 Night vision | Turns the whole app red so your eyes stay adjusted to the dark |
+| 📍 Location | Shows your city. Tap it to use your phone's location (rounded to about 1 km for privacy) or type in coordinates. Remembered on your device. |
+| ➤ Live | (Phones) Live view: the Compass dial and the Panoramic view turn to match where your phone points. A red dot shows it's on. |
 | ⬇ Install app | Adds Overhead to your Home Screen (see below) |
+| Layers | Also shows planets that are below the horizon |
+| 👁 Night vision | Turns the whole app red so your eyes stay adjusted to the dark |
+
+**On phones** the layout changes to fit one hand: the tabs move to a bar at the bottom of the screen (Panoramic, MyView, a big round **Compass** button in the middle that rises out of the bar, Earth, Sky Status), the top bar keeps just Location, Live, Install and a **Settings** button (below-horizon planets, night vision and a link to **What's new**), and a one-line sky report sits underneath, like "Clear, dark sky · 12% clouds · 6 planets up". Location opens as a sheet from the bottom.
+
+**What's new** (`updates.html`) lists every change to Overhead, newest first. It's linked from Settings on phones and from the bottom of the Compass tab on computers.
+
+**Cloud cover is always on.** The live cloud forecast from Open-Meteo feeds into the status ("Partly cloudy · 35% cloud cover"), dims planets on the Compass, Panoramic and MyView when it's cloudy, and drives Sky Status.
 
 ### Install it like an app (iPhone and Android)
 
 No App Store needed. Overhead installs straight from the website, gets its own icon, opens full screen, works offline and updates itself when the site changes.
+
+On phones, the install steps **pop up by themselves** when the app isn't installed yet (once per visit: "Not now" or "Got it" closes it until next time). On Android it has a one-tap **Install Overhead** button, and it stays away if Overhead is already installed.
 
 - **iPhone / iPad:** open the site in **Safari**, tap **Share**, then **Add to Home Screen**, then **Add**. (Or tap the gold install button for these steps.)
 - **Android:** open the site in **Chrome** and tap the gold **install** button (or Menu, then **Install app**).
@@ -118,7 +128,7 @@ Open `http://localhost:8080` on the Pi, or from your other devices over Tailscal
 sudo tailscale serve --bg 8080      # gives you https://<pi-name>.<tailnet>.ts.net
 tailscale serve status              # check it's running
 ```
-The HTTPS address is also what makes the phone compass work. The Pi page has the Compass and Panoramic tabs, cloud cover, night vision and the Moon phase. MyView, Sky Status and installing are on the web app only. The server sends standard security headers, and if a calculation fails, the details go to the Pi's terminal, not the browser.
+The HTTPS address is also what makes the phone compass work. The Pi page has the Compass, Panoramic and Earth tabs, built-in cloud cover, night vision and the Moon phase. MyView, Sky Status and installing are on the web app only. The server sends standard security headers, and if a calculation fails, the details go to the Pi's terminal, not the browser.
 
 ### OLED display
 
@@ -179,9 +189,11 @@ ui_template.html  ──  python3 build_ui.py  ──►  docs/index.html   (web
                                           └──►  web_display.py    (Pi page, inside it)
 ```
 
-`build_ui.py` also writes the Home Screen app files (`docs/manifest.webmanifest`, and `docs/sw.js` for offline support). It also adds an integrity check to the astronomy library loaded from the CDN, so browsers refuse to run it if that file is ever changed. The library's fingerprint is saved in `astronomy.sri` after the first build, so later builds work without internet.
+`build_ui.py` also writes the Home Screen app files (`docs/manifest.webmanifest`, and `docs/sw.js` for offline support). It also adds an integrity check to the astronomy library loaded from the CDN, so browsers refuse to run it if that file is ever changed. The library's fingerprint is saved in `astronomy.sri` after the first build, so later builds work without internet. The first build also downloads the coastlines for the Earth tab (Natural Earth, through the `world-atlas` package), simplifies them and saves them in `land.json`. They're built into the page, so the globe works offline. Without internet, the globe falls back to rough built-in outlines until you build again.
 
 **To change the look:** edit `ui_template.html`, run `python3 build_ui.py`, then commit and push.
+
+**To add update notes:** edit `docs/updates.html` (newest first; move the "New" tag to the newest entry), then run `python3 build_ui.py` so installed apps pick up the new page.
 
 ### Folder layout
 
@@ -194,10 +206,12 @@ planet-tracker/
 ├── ui_template_classic.html  an earlier design, kept for reference
 ├── build_ui.py               builds both web pages + app files
 ├── astronomy.sri             library fingerprint (created by build_ui.py)
+├── land.json                 coastlines for the Earth tab (created by build_ui.py)
 ├── requirements.txt
 ├── README.md
 └── docs/                     GitHub Pages site
     ├── index.html
+    ├── updates.html          "What's new" page (edit by hand)
     ├── manifest.webmanifest
     ├── sw.js
     └── icons/                app icons (iPhone, Android, browser)
