@@ -1,0 +1,5 @@
+# Raspberry Pi version (pip install -r requirements.txt) - or use the apt packages in the README
+skyfield        # planet math (track.py)
+luma.oled       # OLED screen (physical_display.py)
+gpiozero        # OLED buttons and joystick
+rpi-lgpio       # GPIO support for the Raspberry Pi 5

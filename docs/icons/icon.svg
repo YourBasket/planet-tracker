@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#22305f"/><stop offset=".55" stop-color="#0d1430"/><stop offset="1" stop-color="#05070f"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="36%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#fff0c8"/><stop offset=".35" stop-color="#f6cf7a"/><stop offset=".75" stop-color="#d79a3c"/><stop offset="1" stop-color="#8a5a1a"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b98432"/><stop offset=".5" stop-color="#ffe2a3"/><stop offset="1" stop-color="#b98432"/>
+    </linearGradient>
+    <clipPath id="front"><rect x="-400" y="0" width="800" height="400"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="88" cy="96" r="3.2" fill="#fff" opacity="0.9"/><circle cx="150" cy="60" r="2" fill="#fff" opacity="0.6"/><circle cx="420" cy="88" r="2.6" fill="#fff" opacity="0.8"/><circle cx="452" cy="170" r="1.8" fill="#fff" opacity="0.6"/><circle cx="70" cy="300" r="2" fill="#fff" opacity="0.5"/><circle cx="110" cy="420" r="2.6" fill="#fff" opacity="0.7"/><circle cx="404" cy="430" r="2.2" fill="#fff" opacity="0.6"/><circle cx="470" cy="330" r="1.6" fill="#fff" opacity="0.5"/><circle cx="250" cy="46" r="1.6" fill="#fff" opacity="0.5"/><circle cx="330" cy="470" r="1.8" fill="#fff" opacity="0.5"/>
+  <g transform="translate(256 262) scale(1.0)">
+    <g transform="rotate(-18)">
+      <ellipse rx="214" ry="58" fill="none" stroke="url(#ring)" stroke-width="16" opacity=".55"/>
+    </g>
+    <circle r="118" fill="url(#planet)"/>
+    <path d="M-104 -30 Q0 -52 104 -30" fill="none" stroke="#8a5a1a" stroke-opacity=".25" stroke-width="10"/>
+    <path d="M-116 18 Q0 0 116 18" fill="none" stroke="#8a5a1a" stroke-opacity=".2" stroke-width="8"/>
+    <g transform="rotate(-18)">
+      <ellipse rx="214" ry="58" fill="none" stroke="url(#ring)" stroke-width="16" clip-path="url(#front)"/>
+    </g>
+  </g>
+  <circle cx="396" cy="126" r="17.0" fill="#ece9e1"/>
+</svg>

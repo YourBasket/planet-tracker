@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Planets Overhead</title>
+<title>Overhead</title>
 <meta name="description" content="See where the planets are in your sky right now: a compass view and a 360° panoramic view.">
 <!--ASTRONOMY-->
 <style>
@@ -191,7 +191,8 @@
     .subtab .count { padding: 2px 5px; font-size: .7rem; }
   }
   .ol-loading { color: var(--mute); padding: 20px; }
-  @media (max-width: 440px) { .tab svg.i { display: none; } .tab { padding: 8px 10px; font-size: .86rem; } }
+  @media (max-width: 440px) { .tab svg.i { display: none; } .tab { padding: 8px 6px; font-size: .82rem; } }
+  @media (max-width: 1000px) and (min-width: 761px) { .tab svg.i { display: none; } .tab { padding: 8px 12px; } }
 
   /* best time + planner */
   .ol-best { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 18px 20px;
@@ -243,6 +244,69 @@
     .ol-best { grid-template-columns: 1fr; }
     .ol-best .bi { display: none; }
   }
+
+  /* ================= INSTALL (Home Screen app) ================= */
+  .tool.install { color: var(--gold); border-color: rgba(242,196,109,.45); }
+  .sheet-bg { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center;
+              padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  @media (min-width: 700px) { .sheet-bg { align-items: center; } }
+  .install-card { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 22px; text-align: center; }
+  .install-icon { width: 72px; height: 72px; border-radius: 17px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .install-card h2 { margin: 12px 0 6px; font-size: 1.25rem; }
+  .install-sub { color: var(--mute); margin: 0 0 16px; font-size: .92rem; }
+  .install-steps { text-align: left; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: st; display: grid; gap: 10px; }
+  .install-steps li { counter-increment: st; display: flex; gap: 12px; align-items: center; background: var(--panel-2); border-radius: 14px; padding: 11px 12px; font-size: .95rem; }
+  .install-steps li::before { content: counter(st); flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+                              background: var(--gold); color: #1a1406; font-weight: 800; font-size: .85rem; }
+  .install-steps svg.i { width: 20px; height: 20px; color: #4da3ff; vertical-align: -4px; margin: 0 2px; }
+  .install-steps .small { display: block; color: var(--faint); font-size: .8rem; margin-top: 2px; }
+  .install-card .btn { width: 100%; padding: 12px; }
+
+  /* ================= MYVIEW TAB ================= */
+  .myview { position: relative; height: calc(100dvh - var(--bar-h, 70px)); min-height: 420px; }
+  .ar-stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 120%, #1b2448, #05070f 70%); touch-action: none; user-select: none; }
+  #arVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #arVideo:not([src]):not(.live) { display: none; }
+  #arCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ar-top { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; }
+  .ar-pill { padding: 7px 14px; border-radius: 999px; background: rgba(5,7,15,.6); border: 1px solid var(--line); font-weight: 600; font-size: .88rem;
+             backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: inline-flex; gap: 8px; align-items: center; }
+  .ar-pill:empty { display: none; }
+  .ar-pill svg.i { width: 15px; height: 15px; color: var(--gold); }
+  .ar-guide { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); padding: 9px 16px; border-radius: 14px; max-width: calc(100% - 24px);
+              background: rgba(242,196,109,.92); color: #1a1406; font-weight: 700; font-size: .95rem; text-align: center; pointer-events: none; }
+  .ar-guide.found { background: rgba(122,216,150,.95); color: #062010; }
+  .ar-start { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(5,7,15,.55); }
+  .ar-start-card { max-width: 420px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px; }
+  .ar-start-icon { width: 60px; height: 60px; border-radius: 18px; margin: 0 auto 12px; display: grid; place-items: center; background: rgba(242,196,109,.15); color: var(--gold); }
+  .ar-start-icon svg.i { width: 30px; height: 30px; }
+  .ar-start-card h2 { margin: 0 0 8px; font-size: 1.3rem; }
+  .ar-start-card p { color: var(--mute); margin: 0 0 16px; line-height: 1.5; }
+  .ar-start-card .btn { padding: 12px 20px; font-size: 1rem; }
+  .ar-start-card .ar-note { font-size: .8rem; color: var(--faint); margin: 14px 0 0; }
+  .ar-link { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 4px 0 14px; }
+  .ar-link span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; color: var(--ink);
+                  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+                  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .ar-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+               background: linear-gradient(transparent, rgba(5,7,15,.85) 40%); }
+  .ar-bar { display: flex; gap: 8px; align-items: center; }
+  .ar-chips { flex: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .ar-chips::-webkit-scrollbar { display: none; }
+  .ar-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+             background: rgba(13,17,28,.8); border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: .86rem; }
+  .ar-chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .ar-chip[aria-pressed="true"] { border-color: var(--gold); background: rgba(242,196,109,.2); }
+  .ar-chip .sub { color: var(--mute); font-weight: 500; }
+  .ar-icon { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: rgba(13,17,28,.8); display: grid; place-items: center; cursor: pointer; }
+  .ar-icon[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+  .ar-settings { max-width: 440px; margin-left: auto; background: rgba(13,17,28,.92); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; display: grid; gap: 10px; }
+  .ar-settings label { display: grid; gap: 4px; font-size: .85rem; color: var(--mute); }
+  .ar-settings label span { color: var(--ink); font-weight: 600; margin-left: 4px; }
+  .ar-settings input[type=range] { width: 100%; accent-color: #f2c46d; }
+  .ar-set-row { display: flex; gap: 10px; align-items: center; }
+  .ar-hint { color: var(--faint); font-size: .78rem; }
 
   /* ================= PANORAMIC TAB ================= */
   .stage { position: relative; height: min(66vh, 640px); min-height: 380px; touch-action: pan-y; user-select: none; }
@@ -303,10 +367,11 @@
 </head>
 <body>
   <header class="bar">
-    <div class="brand"><span class="logo" data-icon="orbit"></span><span class="name">Planets Overhead</span></div>
+    <div class="brand"><span class="logo" data-icon="orbit"></span><span class="name">Overhead</span></div>
     <nav class="tabs" role="tablist" aria-label="View">
       <button class="tab" role="tab" id="tabCompass" aria-selected="true" aria-controls="viewCompass"><span data-icon="compass"></span>Compass</button>
       <button class="tab" role="tab" id="tabPano" aria-selected="false" aria-controls="viewPano"><span data-icon="panorama"></span>Panoramic</button>
+      <button class="tab" role="tab" id="tabMyView" aria-selected="false" aria-controls="viewMyView" hidden><span data-icon="camera"></span>MyView</button>
       <button class="tab" role="tab" id="tabStatus" aria-selected="false" aria-controls="viewStatus" hidden><span data-icon="clock"></span>Sky Status</button>
     </nav>
     <div class="tools">
@@ -314,9 +379,20 @@
       <button class="tool" id="cloudBtn" aria-pressed="false" aria-label="Cloud cover"><span data-icon="cloud"></span><span class="tip">Cloud cover</span></button>
       <button class="tool" id="allBtn" aria-pressed="false" aria-label="Show planets below the horizon"><span data-icon="layers"></span><span class="tip">Below horizon</span></button>
       <button class="tool" id="compassBtn" aria-pressed="false" aria-label="Follow phone compass" hidden><span data-icon="navigation"></span><span class="tip">Phone compass</span></button>
+      <button class="tool install" id="installBtn" aria-label="Install app" hidden><span data-icon="download"></span><span class="tip">Install app</span></button>
       <button class="tool" id="nightBtn" aria-pressed="false" aria-label="Red night-vision mode"><span data-icon="eye"></span><span class="tip">Night vision (red)</span></button>
     </div>
   </header>
+
+  <div class="sheet-bg" id="installSheet" hidden>
+    <div class="install-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <img src="icons/apple-touch-icon.png" alt="" class="install-icon" id="installIcon" loading="lazy">
+      <h2 id="installTitle">Add Overhead to your Home Screen</h2>
+      <p class="install-sub">It opens full screen like a normal app, works offline, and updates by itself.</p>
+      <ol class="install-steps" id="installSteps"></ol>
+      <button class="btn" id="installClose">Got it</button>
+    </div>
+  </div>
 
   <form class="locform" id="locForm" hidden>
     <button type="button" class="btn" id="gpsBtn"><span data-icon="crosshair"></span>Use my location</button>
@@ -336,7 +412,7 @@
     </section>
     <section class="side">
       <div class="status-card status">
-        <div class="eyebrow"><span class="dot"></span><span class="js-eyebrow">Planets Overhead</span></div>
+        <div class="eyebrow"><span class="dot"></span><span class="js-eyebrow">Overhead</span></div>
         <div class="title"><span class="js-icon"></span><span class="js-title">Looking up…</span></div>
         <div class="sub js-sub"></div>
       </div>
@@ -361,7 +437,6 @@
     <nav class="subtabs" role="tablist" aria-label="Sky Status sections">
       <button class="subtab" role="tab" data-sub="planets" aria-selected="true"><span data-icon="orbit"></span>Planets<span class="count" id="subCountPlanets"></span></button>
       <button class="subtab" role="tab" data-sub="tonight" aria-selected="false"><span data-icon="stars"></span>Tonight<span class="count" id="subCountTonight"></span></button>
-      <button class="subtab" role="tab" data-sub="weather" aria-selected="false"><span data-icon="cloud"></span>Weather<span class="count" id="subCountWeather"></span></button>
     </nav>
 
     <!-- Planets: one card per planet -->
@@ -369,8 +444,9 @@
       <div class="ol-grid" id="olGrid"></div>
     </section>
 
-    <!-- Tonight: best hour + planner -->
+    <!-- Tonight: conditions, best hour, planner, clouds -->
     <section class="subpanel" data-panel="tonight" hidden>
+      <div class="ol-chips" id="olChips"></div>
       <div class="ol-best" id="olBest" hidden></div>
       <div class="ol-plan" id="olPlan" hidden aria-label="Tonight's planner">
         <div class="plan-head">
@@ -379,11 +455,6 @@
         </div>
         <div class="plan-wrap"><div class="plan" id="plan"></div><div class="plan-overlay" id="planOverlay"></div></div>
       </div>
-    </section>
-
-    <!-- Weather: conditions + 24h clouds + rules -->
-    <section class="subpanel" data-panel="weather" hidden>
-      <div class="ol-chips" id="olChips"></div>
       <div class="ol-strip-card" aria-label="Cloud forecast for the next 24 hours">
         <div class="ol-strip-head"><span>Next 24 hours</span><span class="ol-legend"><i class="lg-night"></i>dark sky <i class="lg-cloud"></i>cloud cover</span></div>
         <div class="ol-strip" id="olStrip"></div>
@@ -397,6 +468,49 @@
           Cloud forecast from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</p>
       </details>
     </section>
+
+  </main>
+
+  <!-- ================= MYVIEW TAB: camera view (web version only) ================= -->
+  <main class="myview" id="viewMyView" role="tabpanel" aria-labelledby="tabMyView" hidden>
+    <div class="ar-stage" id="arStage">
+      <video id="arVideo" playsinline muted autoplay></video>
+      <canvas id="arCanvas" aria-label="Camera view with planet labels"></canvas>
+      <div class="ar-top"><div class="ar-pill" id="arFacing"></div></div>
+      <div class="ar-guide" id="arGuide" hidden></div>
+
+      <div class="ar-start" id="arStart">
+        <!-- phones and tablets -->
+        <div class="ar-start-card" id="arStartMobile">
+          <div class="ar-start-icon"><span data-icon="camera"></span></div>
+          <h2>See the planets through your camera</h2>
+          <p>Hold your phone up to the sky and MyView labels each planet, the Moon and the Sun right on the camera picture.</p>
+          <button class="btn" id="arStartBtn"><span data-icon="camera"></span>Start MyView</button>
+          <p class="ar-note" id="arNote">Your phone will ask to use the camera and motion sensors. The camera picture stays on your device — nothing is recorded or uploaded.</p>
+        </div>
+        <!-- computers -->
+        <div class="ar-start-card" id="arStartDesktop" hidden>
+          <div class="ar-start-icon"><span data-icon="phone"></span></div>
+          <h2>MyView works best on your phone</h2>
+          <p>To line labels up with the real sky, MyView uses your device's camera and motion sensors — things phones and tablets have but computers don't.
+             Open this page on your phone to use MyView to its full potential.</p>
+          <div class="ar-link"><span id="arPageUrl"></span><button class="btn ghost" id="arCopyBtn"><span data-icon="copy"></span>Copy link</button></div>
+        </div>
+      </div>
+
+      <div class="ar-bottom" id="arBottom" hidden>
+        <div class="ar-settings" id="arSettings" hidden>
+          <label>Field of view <span id="arFovVal"></span><input type="range" id="arFov" min="35" max="95" step="1"></label>
+          <label>Compass fine-tune <span id="arAdjVal"></span><input type="range" id="arAdj" min="-30" max="30" step="1"></label>
+          <div class="ar-set-row"><button class="btn ghost" id="arReset">Reset</button><span class="ar-hint">If labels sit beside a planet, nudge these until they line up.</span></div>
+        </div>
+        <div class="ar-bar">
+          <div class="ar-chips" id="arChips"></div>
+          <button class="ar-icon" id="arSetBtn" aria-label="Adjust" aria-pressed="false"><span data-icon="sliders"></span></button>
+          <button class="ar-icon" id="arStopBtn" aria-label="Stop camera"><span data-icon="stop"></span></button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- ================= PANORAMIC TAB ================= -->
@@ -404,7 +518,7 @@
     <section class="stage" id="stage" aria-label="360 degree sky view">
       <canvas id="pano"></canvas>
       <div class="hud status">
-        <div class="eyebrow"><span class="dot"></span><span class="js-eyebrow">Planets Overhead</span></div>
+        <div class="eyebrow"><span class="dot"></span><span class="js-eyebrow">Overhead</span></div>
         <div class="title"><span class="js-icon"></span><span class="js-title">Looking up…</span></div>
         <div class="sub js-sub"></div>
       </div>
@@ -449,6 +563,15 @@ const ICONS = {
   chevL: '<path d="M15 5l-7 7 7 7"/>',
   chevR: '<path d="M9 5l7 7-7 7"/>',
   arrowUp: '<path d="M12 20V5M6 11l6-6 6 6"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',
+  plusSquare: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  dots: '<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -494,7 +617,7 @@ let hover = null;                 // planet under the mouse in the compass list
 let showAll = store.get('planets-all') === '1';
 let useClouds = store.get('planets-clouds') === '1';
 let night = store.get('planets-night') === '1';
-const tabFromHash = () => ({ '#panoramic': 'pano', '#compass': 'compass', '#status': 'status' })[location.hash];
+const tabFromHash = () => ({ '#panoramic': 'pano', '#compass': 'compass', '#status': 'status', '#myview': 'myview' })[location.hash];
 let tab = tabFromHash() || store.get('planets-tab') || 'compass';
 const DIR_SHORT = ['N','NE','E','SE','S','SW','W','NW'];
 const DIR_LONG = ['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
@@ -1419,7 +1542,7 @@ function renderPlan() {
   $('planOverlay').innerHTML = overlay;
 }
 
-let subtab = ['planets', 'tonight', 'weather'].includes(store.get('planets-subtab')) ? store.get('planets-subtab') : 'planets';
+let subtab = store.get('planets-subtab') === 'planets' ? 'planets' : store.get('planets-subtab') ? 'tonight' : 'planets';
 function setSubtab(t) {
   subtab = t; store.set('planets-subtab', t);
   $$('.subtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sub === t)));
@@ -1501,7 +1624,6 @@ function renderOutlook() {
   const pc = $('subCountPlanets'); pc.textContent = visible.length ? `${visible.length} now` : ''; pc.className = 'count' + (visible.length ? ' good' : '');
   const best = outlook.plan && outlook.plan.best;
   $('subCountTonight').textContent = best ? timeOnly(outlook.plan.slots[best.i]) : '';
-  $('subCountWeather').textContent = cloudNow == null ? '' : `${Math.round(cloudNow)}%`;
 
   // planet cards
   const order = [...visible, ...upcoming, ...res.filter(r => !r.window)];
@@ -1549,9 +1671,330 @@ function renderStrip() {
   $('olStrip').innerHTML = bars; $('olAxis').innerHTML = axis;
 }
 
+// ================= MYVIEW: planets on the live camera picture (web version only) =================
+const ar = {
+  running: false, stream: null, sensors: false, gotAbsolute: false, dragMode: false,
+  f: null, u: null, r: null,                    // where the camera points (forward / screen-up / screen-right)
+  fov: num(store.get('ar-fov'), 35, 95, 62),    // degrees across the long side of the screen
+  adj: num(store.get('ar-adj'), -30, 30, 0),    // compass fine-tune
+  dragAz: 180, dragAlt: 25, raf: 0, W: 0, H: 0,
+};
+const arCanvas = $('arCanvas'), actx = arCanvas.getContext('2d');
+// phone/tablet = touch screen with a coarse pointer (finger); computers get the "use your phone" screen instead
+const arIsMobile = matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
+const v3 = {
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  mix: (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k],
+};
+// direction in the sky -> vector (x = east, y = north, z = up)
+const skyVec = (alt, az) => { const A = alt * Math.PI / 180, Z = az * Math.PI / 180; return [Math.cos(A) * Math.sin(Z), Math.cos(A) * Math.cos(Z), Math.sin(A)]; };
+const vecAltAz = v => ({ alt: Math.asin(Math.max(-1, Math.min(1, v[2]))) * 180 / Math.PI, az: (Math.atan2(v[0], v[1]) * 180 / Math.PI + 360) % 360 });
+
+// phone orientation (alpha, beta, gamma) -> which way the camera and screen point
+function arSetFromDevice(alpha, beta, gamma) {
+  const d = Math.PI / 180, a = alpha * d, b = beta * d, g = gamma * d;
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+  // rotation matrix columns (W3C Z-X'-Y'' order): phone's x (right), y (top) and z (out of the screen) in world space
+  let r = [ca * cg - sa * sb * sg, sa * cg + ca * sb * sg, -cb * sg];
+  let u = [-sa * cb, ca * cb, sb];
+  const f = [-(ca * sg + sa * sb * cg), -(sa * sg - ca * sb * cg), -(cb * cg)];   // back camera looks out the back
+  // landscape: the picture is turned, so "screen right" and "screen up" turn with it
+  // (angle 90 = phone turned counter-clockwise, top to the left: screen up = phone's right edge)
+  const th = (ar.testAngle != null ? ar.testAngle : screenAngle()) * d;
+  if (th) { const c = Math.cos(th), s = Math.sin(th);
+            const r2 = r.map((x, i) => x * c - u[i] * s), u2 = r.map((x, i) => x * s + u[i] * c); r = r2; u = u2; }
+  arSmooth(f, r);
+}
+function arSmooth(f, r) {
+  const k = ar.f ? 0.35 : 1;                                  // gentle smoothing so labels don't jitter
+  ar.f = v3.norm(ar.f ? v3.mix(ar.f, f, k) : f);
+  let rr = ar.r ? v3.mix(ar.r, r, k) : r;
+  rr = v3.norm(rr.map((x, i) => x - v3.dot(rr, ar.f) * ar.f[i]));
+  ar.r = rr; ar.u = v3.cross(ar.r, ar.f);
+}
+function arSetFromDrag() {                                     // computer / no sensors: drag to look around
+  const f = skyVec(ar.dragAlt, ar.dragAz);
+  const r = v3.norm(v3.cross(f, [0, 0, 1]));
+  ar.f = f; ar.r = r; ar.u = v3.cross(r, f);
+}
+function arOnOrientation(e) {
+  if (e.beta == null || e.gamma == null) return;
+  let alpha = e.alpha;
+  if (typeof e.webkitCompassHeading === 'number') alpha = 360 - e.webkitCompassHeading;   // iPhone: north-referenced
+  else if (e.type === 'deviceorientationabsolute') ar.gotAbsolute = true;
+  else if (ar.gotAbsolute || !e.absolute) { if (ar.gotAbsolute) return; }                // Android: prefer absolute readings
+  if (alpha == null) return;
+  if (!ar.sensors) { ar.sensors = true; ar.dragMode = false; }
+  arSetFromDevice(alpha - ar.adj, e.beta, e.gamma);
+}
+
+async function startMyView() {
+  if (!arIsMobile) return;                       // phones and tablets only
+  const note = $('arNote');
+  if (!window.isSecureContext) { note.textContent = 'MyView needs the https:// address of this page.'; return; }
+  // motion sensors (iPhone asks first; this must happen right after the tap)
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      await DeviceOrientationEvent.requestPermission();
+    }
+  } catch (e) { /* no sensors: fall back to dragging */ }
+  // camera
+  const video = $('arVideo');
+  try {
+    ar.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    video.srcObject = ar.stream; video.classList.add('live');
+    await video.play().catch(() => {});
+  } catch (e) {
+    ar.stream = null; video.classList.remove('live');       // no camera: show the planets on a night-sky background
+  }
+  window.addEventListener('deviceorientationabsolute', arOnOrientation);
+  window.addEventListener('deviceorientation', arOnOrientation);
+  ar.running = true; ar.f = null;
+  $('arStart').hidden = true; $('arBottom').hidden = false;
+  arSetFromDrag();
+  setTimeout(() => { if (ar.running && !ar.sensors) { ar.dragMode = true; } }, 1200);
+  arRenderChips(); arResize(); arLoop();
+}
+function stopMyView() {
+  ar.running = false; ar.sensors = false; ar.gotAbsolute = false; ar.dragMode = false;
+  cancelAnimationFrame(ar.raf);
+  window.removeEventListener('deviceorientationabsolute', arOnOrientation);
+  window.removeEventListener('deviceorientation', arOnOrientation);
+  if (ar.stream) ar.stream.getTracks().forEach(t => t.stop());   // camera light goes off
+  ar.stream = null;
+  const video = $('arVideo'); video.srcObject = null; video.classList.remove('live');
+  $('arStart').hidden = false; $('arBottom').hidden = true; $('arGuide').hidden = true; $('arFacing').textContent = '';
+  $('arSettings').hidden = true; $('arSetBtn').setAttribute('aria-pressed', 'false');
+}
+function arResize() {
+  document.documentElement.style.setProperty('--bar-h', document.querySelector('.bar').offsetHeight + 'px');
+  const d = window.devicePixelRatio || 1;
+  ar.W = arCanvas.clientWidth; ar.H = arCanvas.clientHeight;
+  arCanvas.width = ar.W * d; arCanvas.height = ar.H * d;
+  actx.setTransform(d, 0, 0, d, 0, 0);
+}
+function arLoop() {
+  if (!ar.running || tab !== 'myview') return;
+  if (ar.dragMode || !ar.f) arSetFromDrag();
+  arDraw();
+  ar.raf = requestAnimationFrame(arLoop);
+}
+// where a sky direction lands on the screen (null if behind you)
+function arProject(alt, az) {
+  const t = skyVec(alt, az), z = v3.dot(t, ar.f);
+  const x = v3.dot(t, ar.r), y = v3.dot(t, ar.u);
+  const focal = (Math.max(ar.W, ar.H) / 2) / Math.tan(ar.fov * Math.PI / 360);
+  return { x: ar.W / 2 + x / Math.max(z, 1e-3) * focal, y: ar.H / 2 - y / Math.max(z, 1e-3) * focal, front: z > 0.02, cx: x, cy: y, z };
+}
+function arDraw() {
+  const ctx = actx, W = ar.W, H = ar.H;
+  ctx.clearRect(0, 0, W, H);
+  if (!ar.f || !data) return;
+  const live = !!ar.stream;
+  const lvl = cloudLevel(), fade = lvl === 3 ? 0.5 : lvl === 2 ? 0.75 : 1;
+
+  // horizon line + compass points
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); let pen = false;
+  for (let az = 0; az <= 360; az += 2) {
+    const p = arProject(0, az);
+    if (!p.front || Math.abs(p.x) > W * 3 || Math.abs(p.y) > H * 3) { pen = false; continue; }
+    pen ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); pen = true;
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let az = 0; az < 360; az += 45) {
+    const p = arProject(-3, az); if (!p.front || p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) continue;
+    const lbl = DIR_SHORT[az / 45];
+    ctx.font = `700 ${az % 90 ? 13 : 17}px system-ui, sans-serif`;
+    ctx.fillStyle = 'rgba(5,7,15,.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, az % 90 ? 13 : 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = lbl === 'N' ? '#ff7a6b' : '#fff'; ctx.fillText(lbl, p.x, p.y + 1);
+  }
+
+  // bodies: Sun, then the planets and Moon
+  const bodies = [{ name: 'Sun', color: '#ffd23f', alt: data.sun.alt, az: data.sun.az, up: data.sun.alt > 0 }, ...data.planets];
+  const off = [];
+  for (const p of bodies) {
+    if (!p.up && !showAll) continue;
+    const pr = arProject(p.alt, p.az);
+    const inside = pr.front && pr.x > 8 && pr.x < W - 8 && pr.y > 8 && pr.y < H - 8;
+    if (!inside) { if (p.up) off.push({ p, pr }); continue; }
+    const on = !selected || selected === p.name;
+    ctx.globalAlpha = (p.up ? 1 : 0.4) * (on ? 1 : 0.55) * (p.name === 'Sun' ? 1 : fade);
+    const r = p.name === 'Sun' ? 16 : p.name === 'Moon' ? 14 : 7;
+    const g = ctx.createRadialGradient(pr.x, pr.y, 0, pr.x, pr.y, r * 3.2);
+    g.addColorStop(0, p.color + 'cc'); g.addColorStop(1, p.color + '00');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pr.x, pr.y, r * 3.2, 0, Math.PI * 2); ctx.fill();
+    if (p.name === 'Moon' && typeof data.moon_phase === 'number') {
+      ctx.fillStyle = 'rgba(236,233,225,.2)'; ctx.beginPath(); ctx.arc(pr.x, pr.y, r, 0, Math.PI * 2); ctx.fill();
+      const d = moonLitPath(0, 0, r, data.moon_phase);
+      ctx.save(); ctx.translate(pr.x, pr.y); if (south()) ctx.scale(-1, 1); ctx.fillStyle = p.color;
+      if (d === 'full') { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); } else if (d) ctx.fill(new Path2D(d));
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = p.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, r + 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pr.x, pr.y, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+    if (selected === p.name) { ctx.strokeStyle = '#f2c46d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pr.x, pr.y, r + 14, 0, Math.PI * 2); ctx.stroke(); }
+    // label with a dark backing so it reads over any camera picture
+    const title = p.name === 'Sun' ? 'Sun — don’t look directly' : p.name;
+    const sub = p.up ? `${Math.round(p.alt)}° up` : 'below horizon';
+    ctx.font = '700 14px system-ui, sans-serif'; const tw = ctx.measureText(title).width;
+    ctx.font = '500 11px system-ui, sans-serif'; const sw = ctx.measureText(sub).width;
+    const bw = Math.max(tw, sw) + 16, bx = Math.min(W - bw - 6, Math.max(6, pr.x - bw / 2)), by = pr.y + r + 12;
+    ctx.fillStyle = 'rgba(5,7,15,.62)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, 36, 9) : ctx.rect(bx, by, bw, 36); ctx.fill();
+    ctx.textAlign = 'left'; ctx.fillStyle = p.name === 'Sun' ? '#ffd23f' : '#fff'; ctx.font = '700 14px system-ui, sans-serif'; ctx.fillText(title, bx + 8, by + 12);
+    ctx.fillStyle = 'rgba(244,241,234,.7)'; ctx.font = '500 11px system-ui, sans-serif'; ctx.fillText(sub, bx + 8, by + 27);
+    ctx.textAlign = 'center'; ctx.globalAlpha = 1;
+  }
+
+  // arrows at the screen edge for things that are off-screen (big one for the planet you're finding)
+  for (const { p, pr } of off) {
+    const big = selected === p.name;
+    if (!big && selected) continue;
+    let dx = pr.cx, dy = -pr.cy;
+    if (!pr.front && Math.hypot(dx, dy) < 1e-3) dx = 1;
+    const ang = Math.atan2(dy, dx), m = big ? 46 : 26;
+    const ex = W / 2 + Math.cos(ang) * (W / 2 - m), ey = H / 2 + Math.sin(ang) * (H / 2 - m - 40);
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang); ctx.globalAlpha = big ? 1 : 0.7;
+    ctx.fillStyle = big ? '#f2c46d' : p.color;
+    const s = big ? 16 : 9;
+    ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s * 0.8, -s * 0.75); ctx.lineTo(-s * 0.8, s * 0.75); ctx.closePath(); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = big ? 1 : 0.8;
+    ctx.font = `${big ? 700 : 600} ${big ? 13 : 11}px system-ui, sans-serif`; ctx.fillStyle = '#fff';
+    ctx.fillText(p.name, ex - Math.cos(ang) * (big ? 34 : 22), ey - Math.sin(ang) * (big ? 30 : 18));
+    ctx.globalAlpha = 1;
+  }
+
+  // center circle
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(W / 2, H / 2, 26, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W / 2 - 34, H / 2); ctx.lineTo(W / 2 - 20, H / 2); ctx.moveTo(W / 2 + 20, H / 2); ctx.lineTo(W / 2 + 34, H / 2);
+  ctx.moveTo(W / 2, H / 2 - 34); ctx.lineTo(W / 2, H / 2 - 20); ctx.moveTo(W / 2, H / 2 + 20); ctx.lineTo(W / 2, H / 2 + 34); ctx.stroke();
+
+  // readouts
+  const c = vecAltAz(ar.f);
+  $('arFacing').innerHTML = `${icon(ar.dragMode ? 'arrowUp' : 'navigation')}${DIR_LONG[dirIdx(c.az)]} · ${Math.round(c.az)}° · ${c.alt >= 0 ? 'tilted up' : 'tilted down'} ${Math.abs(Math.round(c.alt))}°${ar.dragMode ? ' · drag to look around' : ''}${live ? '' : ' · no camera'}`;
+  const guide = $('arGuide');
+  const target = selected && bodies.find(b => b.name === selected);
+  if (target && target.up) {
+    const dAz = wrap(target.az - c.az), dAlt = target.alt - c.alt;
+    if (Math.abs(dAz) < 4 && Math.abs(dAlt) < 4) { guide.textContent = `${target.name} is in the circle!`; guide.className = 'ar-guide found'; }
+    else {
+      const parts = [];
+      if (Math.abs(dAz) >= 4) parts.push(`turn ${dAz > 0 ? 'right' : 'left'} ${Math.round(Math.abs(dAz))}°`);
+      if (Math.abs(dAlt) >= 4) parts.push(`tilt ${dAlt > 0 ? 'up' : 'down'} ${Math.round(Math.abs(dAlt))}°`);
+      guide.textContent = `${target.name}: ${parts.join(' · ')}`.replace(/: t/, ': T'); guide.className = 'ar-guide';
+    }
+    guide.hidden = false;
+  } else if (target && !target.up) { guide.textContent = `${target.name} is below the horizon right now`; guide.className = 'ar-guide'; guide.hidden = false; }
+  else guide.hidden = true;
+}
+function arRenderChips() {
+  if (!data) return;
+  const items = data.planets.filter(p => p.up).sort((a, b) => b.alt - a.alt);
+  $('arChips').innerHTML = items.length
+    ? items.map(p => `<button class="ar-chip" data-name="${esc(p.name)}" aria-pressed="${selected === p.name}"><i style="background:${safeColor(p.color)}"></i>${esc(p.name)} <span class="sub">${DIR_SHORT[dirIdx(p.az)]}</span></button>`).join('')
+    : '<span class="ar-chip" style="cursor:default">No planets above the horizon</span>';
+  $$('#arChips .ar-chip[data-name]').forEach(b => b.addEventListener('click', () => {
+    selected = selected === b.dataset.name ? null : b.dataset.name;
+    arRenderChips(); renderRows(); renderCards();
+  }));
+}
+// drag to look around (computer), tap a planet to pick it
+let arDrag = null;
+arCanvas.addEventListener('pointerdown', e => { arDrag = { x: e.clientX, y: e.clientY, az: ar.dragAz, alt: ar.dragAlt, moved: false }; arCanvas.setPointerCapture(e.pointerId); });
+arCanvas.addEventListener('pointermove', e => {
+  if (!arDrag) return;
+  const dx = e.clientX - arDrag.x, dy = e.clientY - arDrag.y;
+  if (Math.hypot(dx, dy) > 4) arDrag.moved = true;
+  if (!ar.dragMode) return;
+  const degPerPx = ar.fov / Math.max(ar.W, ar.H);
+  ar.dragAz = ((arDrag.az - dx * degPerPx) % 360 + 360) % 360;
+  ar.dragAlt = Math.max(-30, Math.min(89, arDrag.alt + dy * degPerPx));
+});
+arCanvas.addEventListener('pointerup', e => {
+  if (arDrag && !arDrag.moved && data) {
+    const rect = arCanvas.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;
+    let best = null, bestD = 40;
+    for (const p of data.planets) { if (!p.up) continue; const pr = arProject(p.alt, p.az); if (!pr.front) continue;
+      const d = Math.hypot(pr.x - px, pr.y - py); if (d < bestD) { best = p; bestD = d; } }
+    if (best) { selected = selected === best.name ? null : best.name; arRenderChips(); renderRows(); renderCards(); }
+  }
+  arDrag = null;
+});
+$('arStartBtn').addEventListener('click', startMyView);
+if (!arIsMobile) {
+  $('arStartMobile').hidden = true;
+  $('arStartDesktop').hidden = false;
+  const url = location.origin + location.pathname + '#myview';
+  $('arPageUrl').textContent = url;
+  $('arCopyBtn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); $('arCopyBtn').lastChild.textContent = 'Copied!'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('arPageUrl')); getSelection().removeAllRanges(); getSelection().addRange(r); $('arCopyBtn').lastChild.textContent = 'Press Ctrl+C'; }
+    setTimeout(() => { $('arCopyBtn').lastChild.textContent = 'Copy link'; }, 2000);
+  });
+}
+$('arStopBtn').addEventListener('click', stopMyView);
+$('arSetBtn').addEventListener('click', () => {
+  const open = $('arSettings').hidden; $('arSettings').hidden = !open; $('arSetBtn').setAttribute('aria-pressed', String(open));
+});
+function arSyncSettings() {
+  $('arFov').value = ar.fov; $('arFovVal').textContent = ar.fov + '°';
+  $('arAdj').value = ar.adj; $('arAdjVal').textContent = (ar.adj > 0 ? '+' : '') + ar.adj + '°';
+}
+$('arFov').addEventListener('input', e => { ar.fov = num(e.target.value, 35, 95, 62); store.set('ar-fov', ar.fov); arSyncSettings(); });
+$('arAdj').addEventListener('input', e => { ar.adj = num(e.target.value, -30, 30, 0); store.set('ar-adj', ar.adj); arSyncSettings(); });
+$('arReset').addEventListener('click', () => { ar.fov = 62; ar.adj = 0; store.set('ar-fov', 62); store.set('ar-adj', 0); arSyncSettings(); });
+arSyncSettings();
+
+// ================= HOME SCREEN APP (web version only) =================
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(navigator.userAgent);
+let installPrompt = null;                         // Android/desktop Chrome hands us this when the app can be installed
+function updateInstallButton() {
+  const installed = store.get('planets-installed') === '1' && !installPrompt;   // Chrome offers again if it was removed
+  $('installBtn').hidden = !(MODE === 'pages' && !isStandalone() && !installed && (isIOS || isAndroid || installPrompt));
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; updateInstallButton(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; store.set('planets-installed', '1'); updateInstallButton(); $('installSheet').hidden = true; });
+function showInstallSteps() {
+  const steps = isIOS ? [
+    `Tap the <b>Share</b> button ${icon('share')} in Safari's toolbar<span class="small">At the bottom on iPhone, top right on iPad. On newer iPhones, Chrome's share menu works too.</span>`,
+    `Scroll down and tap <b>Add to Home Screen</b> ${icon('plusSquare')}`,
+    `Tap <b>Add</b> — the Overhead icon appears on your Home Screen`,
+  ] : [
+    `Tap the browser menu ${icon('dots')}<span class="small">Top right in Chrome</span>`,
+    `Tap <b>Install app</b> or <b>Add to Home screen</b>`,
+    `Tap <b>Install</b> — the Overhead icon appears with your apps`,
+  ];
+  $('installSteps').innerHTML = steps.map(t => `<li><span>${t}</span></li>`).join('');
+  $('installSheet').hidden = false;
+}
+$('installBtn').addEventListener('click', async () => {
+  if (installPrompt) {                            // Android/desktop: the real install pop-up
+    installPrompt.prompt();
+    const choice = await installPrompt.userChoice.catch(() => null);
+    if (choice && choice.outcome === 'accepted') { installPrompt = null; store.set('planets-installed', '1'); }
+    updateInstallButton();
+  } else showInstallSteps();                      // iPhone/iPad: Apple only allows installing from the Share menu
+});
+$('installClose').addEventListener('click', () => { $('installSheet').hidden = true; });
+$('installSheet').addEventListener('click', e => { if (e.target === $('installSheet')) $('installSheet').hidden = true; });
+updateInstallButton();
+// offline helper: keeps a copy of the app on the phone so it opens instantly and works without internet
+if (MODE === 'pages' && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
 // ================= tabs, toggles, sizing =================
 function resize() {
   dpr = window.devicePixelRatio || 1;
+  if (tab === 'myview') arResize();
   if (tab === 'compass') { dial.width = dial.height = dial.clientWidth * dpr; }
   else if (tab === 'pano') {
     PW = pano.clientWidth; PH = pano.clientHeight;
@@ -1562,16 +2005,20 @@ function resize() {
 }
 function drawActive() { if (tab === 'compass') drawDial(); else if (tab === 'pano') drawPano(); }
 function setTab(t) {
-  if (t === 'status' && MODE !== 'pages') t = 'compass';      // Sky Status is only on the web version
-  if (!['compass', 'pano', 'status'].includes(t)) t = 'compass';
+  if ((t === 'status' || t === 'myview') && MODE !== 'pages') t = 'compass';   // web version only
+  if (!['compass', 'pano', 'status', 'myview'].includes(t)) t = 'compass';
+  if (tab === 'myview' && t !== 'myview' && ar.running) stopMyView();         // camera off when you leave
   tab = t; store.set('planets-tab', t);
-  history.replaceState(null, '', { pano: '#panoramic', compass: '#compass', status: '#status' }[t]);
+  history.replaceState(null, '', { pano: '#panoramic', compass: '#compass', status: '#status', myview: '#myview' }[t]);
   $('tabCompass').setAttribute('aria-selected', String(t === 'compass'));
   $('tabPano').setAttribute('aria-selected', String(t === 'pano'));
   $('tabStatus').setAttribute('aria-selected', String(t === 'status'));
   $('viewCompass').hidden = t !== 'compass';
   $('viewPano').hidden = t !== 'pano';
   $('viewStatus').hidden = t !== 'status';
+  $('tabMyView').setAttribute('aria-selected', String(t === 'myview'));
+  $('viewMyView').hidden = t !== 'myview';
+  if (t === 'myview') { arResize(); if (ar.running) { arRenderChips(); arLoop(); } }
   if (t === 'status') { if (outlookStale()) computeOutlook(); else renderOutlook(); }
   if (t === 'pano' && selected && !compassOn && data) { const p = data.planets.find(q => q.name === selected); if (p && p.up) viewAz = p.az; }
   resize(); updateFacing();
@@ -1579,7 +2026,9 @@ function setTab(t) {
 $('tabCompass').addEventListener('click', () => setTab('compass'));
 $('tabPano').addEventListener('click', () => setTab('pano'));
 $('tabStatus').addEventListener('click', () => setTab('status'));
-if (MODE === 'pages') $('tabStatus').hidden = false;
+$('tabMyView').addEventListener('click', () => setTab('myview'));
+if (MODE === 'pages') { $('tabStatus').hidden = false; $('tabMyView').hidden = false; }
+document.addEventListener('visibilitychange', () => { if (document.hidden && ar.running) stopMyView(); });   // camera off in the background
 window.addEventListener('hashchange', () => setTab(tabFromHash() || 'compass'));
 
 function syncTools() {
@@ -1610,6 +2059,7 @@ async function refresh() {
     }
     render(); updateFacing();
     if (tab === 'status' && outlookStale()) computeOutlook();
+    if (tab === 'myview' && ar.running) arRenderChips();
   } catch (e) {
     const offline = e instanceof TypeError && /fetch/i.test(e.message);
     showError(offline ? 'Can’t reach the Pi — is web_display.py running?' : e.message);

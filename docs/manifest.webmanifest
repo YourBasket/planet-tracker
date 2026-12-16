@@ -1,0 +1,40 @@
+{
+  "name": "Overhead",
+  "short_name": "Overhead",
+  "description": "See where the planets are in your sky right now.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05070f",
+  "theme_color": "#05070f",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "MyView",
+      "short_name": "MyView",
+      "url": "./#myview"
+    },
+    {
+      "name": "Sky Status",
+      "short_name": "Sky Status",
+      "url": "./#status"
+    }
+  ]
+}

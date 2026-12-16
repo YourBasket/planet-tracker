@@ -1,25 +1,246 @@
 This is just a fun little vibe-coded project made prompting Claude Opus 5.5.
 
-# Planet Tracker
+# Overhead
 
-Shows where the planets are in your sky right now, with a compass that can turn with your phone.
+See where the planets are in your sky right now, which way to face, how high to look, and whether clouds or daylight will get in the way.
 
-## Two versions
+Overhead comes in three parts that share the same idea:
 
-**Web version (no Pi needed):** `docs/index.html`
-Runs entirely in the browser using the [Astronomy Engine](https://github.com/cosinekitty/astronomy) library.
-It asks for your location (or you can type coordinates), and it's hosted with GitHub Pages.
+| Part | Runs on | What it is |
+|---|---|---|
+| **Web app** | Any phone or computer (GitHub Pages) | The full app: Compass, Panoramic, MyView (camera view) and Sky Status. Installable on your Home Screen and works offline. |
+| **Pi web page** | Your Raspberry Pi (port 8080) | The Compass and Panoramic views, with planet positions calculated on the Pi. Reachable from your devices over Tailscale. |
+| **OLED display** | Raspberry Pi + Waveshare 1.3" OLED HAT | A little desk gadget with a compass, a planet list and joystick controls. |
 
-**Raspberry Pi version**
-- `track.py` does the planet math with [Skyfield](https://rhodesmill.org/skyfield/) and NASA JPL data
-- `web_display.py` serves a sky-map web page from the Pi (port 8080)
-- `physical_display.py` drives a Waveshare 1.3" OLED HAT with a joystick and buttons
+---
 
+## The web app
+
+**Open it:** `https://<your-username>.github.io/planet-tracker/`
+
+Everything runs in your browser. Planet positions are calculated on your device with [Astronomy Engine](https://github.com/cosinekitty/astronomy), so nothing needs the Pi.
+
+### Tabs
+
+**Compass**
+A top-down sky dial: the center is straight overhead and the edge is the horizon. Each planet sits in its real direction, with a dashed line from you toward it. The Moon is drawn in its current phase. Beside the dial is a list of planets with the direction, a height bar, an arrow pointing the way to face, and the Moon's phase name. Tap a planet to highlight it.
+
+**Panoramic**
+A 360° view of the horizon, as if you're standing outside turning your head. Drag (or use the arrows or keyboard) to look around. A gold marker shows the direction you're facing, and an **"Ahead of you"** readout lists every planet within 30° of it. Planet cards at the bottom glide the view to a planet when tapped. A mini-map in the corner shows which part of the sky you're looking at.
+
+**MyView** (phones and tablets only)
+Point your phone at the sky and every planet, the Moon and the Sun are labeled on the live camera picture. It also has:
+- a horizon line with N/E/S/W markers drawn over the picture, and arrows at the screen edge pointing to off-screen planets
+- **Find a planet:** tap it and you get guidance like "Turn left 92° · tilt up 28°" until it says "Jupiter is in the circle!"
+- **Adjustments:** field of view (to match your camera's zoom) and a compass fine-tune, saved on your device
+- support for portrait and landscape, with smoothed sensor readings
+
+The camera picture never leaves your phone: nothing is recorded or uploaded, and the camera turns off when you leave the tab. On a computer, MyView explains that it needs a phone and gives you a link to copy.
+
+**Sky Status**
+Tells you when planets are actually visible, using position, darkness and the cloud forecast. It has two sections:
+- **Planets:** a card for each planet:
+  - **Visible now** (where to look, until when, and why it ends, e.g. "then clouds roll in · back tonight at 11:00 PM")
+  - **Next visible** ("Tomorrow at 4:40 PM", where it appears and for how long)
+  - **Not this week**
+- **Tonight:**
+  - current conditions (dark sky or twilight, cloud cover now, when it gets dark)
+  - **Best time tonight:** the hour with the most planets visible, and which ones
+  - **Tonight's planner:** a sunset-to-sunrise timeline with a sky row (twilight, darkness, clouds), a row per planet showing when it's up and when it's visible, rise/highest/set times, the best hour highlighted and a "now" line
+  - a 24-hour cloud forecast strip
+  - **How "visible" is decided:** a planet counts as visible when it's at least **5° above the horizon**, the sky is **dark** (the Sun 6° or more below the horizon; the Moon counts any time it's up), and **cloud cover is under 50%**. It checks up to 7 days ahead.
+
+### Top bar (shared by every tab)
+
+| Button | What it does |
+|---|---|
+| 📍 Location | Uses your phone's location (rounded to about 1 km for privacy) or coordinates you type in. Remembered on your device. |
+| ☁️ Cloud cover | Uses the live cloud forecast in the status and fades planets when it's cloudy |
+| Layers | Also shows planets that are below the horizon |
+| ➤ Phone compass | (Phones) Turns the Compass dial and the Panoramic view to match where your phone points |
+| 👁 Night vision | Turns the whole app red so your eyes stay adjusted to the dark |
+| ⬇ Install app | Adds Overhead to your Home Screen (see below) |
+
+### Install it like an app (iPhone and Android)
+
+No App Store needed. Overhead installs straight from the website, gets its own icon, opens full screen, works offline and updates itself when the site changes.
+
+- **iPhone / iPad:** open the site in **Safari**, tap **Share**, then **Add to Home Screen**, then **Add**. (Or tap the gold install button for these steps.)
+- **Android:** open the site in **Chrome** and tap the gold **install** button (or Menu, then **Install app**).
+
+To share it with friends, just send them the link.
+
+Offline, planet positions still work. Weather and place names need internet, and the app tells you when they're unavailable.
+
+---
+
+## The Raspberry Pi version
+
+### Files
+
+| File | What it does |
+|---|---|
+| `track.py` | The planet math ([Skyfield](https://rhodesmill.org/skyfield/) + NASA JPL's DE421 data). **Your location is set here.** Run it alone to print where each planet is and the Moon's phase. |
+| `web_display.py` | Serves the Pi web page (Compass + Panoramic) on port **8080** |
+| `physical_display.py` | Drives the OLED screen and buttons |
+
+### Setup
+
+1. **Set your location** at the top of `track.py`:
+   ```python
+   LOCATION_NAME = "Indianapolis, IN"
+   LAT, LON, ELEV_M = 39.77, -86.16, 220
+   ```
+2. **Turn on SPI** (for the OLED), then reboot:
+   ```bash
+   sudo raspi-config nonint do_spi 0
+   sudo reboot
+   ```
+3. **Install the libraries:**
+   ```bash
+   sudo apt update
+   sudo apt install -y python3-skyfield python3-luma.oled python3-gpiozero python3-rpi-lgpio
+   ```
+   `python3-rpi-lgpio` is needed on the **Raspberry Pi 5**. Or use pip with `pip install -r requirements.txt`, inside a virtual environment.
+4. **Try it:**
+   ```bash
+   cd ~/planet-tracker
+   python3 track.py             # prints where every planet is
+   python3 web_display.py       # web page at http://localhost:8080
+   python3 physical_display.py  # the OLED screen
+   ```
+   The first run downloads NASA's planet data (`de421.bsp`, about 17 MB).
+
+### Pi web page
+
+Open `http://localhost:8080` on the Pi, or from your other devices over Tailscale:
 ```bash
-pip install -r requirements.txt
-python3 track.py             # print where every planet is
-python3 web_display.py       # web page at http://localhost:8080
-python3 physical_display.py  # OLED screen
+sudo tailscale serve --bg 8080      # gives you https://<pi-name>.<tailnet>.ts.net
+tailscale serve status              # check it's running
+```
+The HTTPS address is also what makes the phone compass work. The Pi page has the Compass and Panoramic tabs, cloud cover, night vision and the Moon phase. MyView, Sky Status and installing are on the web app only. The server sends standard security headers, and if a calculation fails, the details go to the Pi's terminal, not the browser.
+
+### OLED display
+
+**Hardware:** Waveshare 1.3" OLED HAT (SH1106, 128×64, SPI) on the 40-pin header. A GPIO extension header works if your Pi 5 cooler is in the way.
+
+**Screens**
+- **Compass:** your city, the time, and a compass with every visible planet as a dot (center = overhead, edge = horizon). A needle points at one planet, named on the right.
+- **List:** each planet with its direction and height (low / mid / high / top)
+- **Detail:** one planet in plain words, plus its exact altitude and azimuth
+
+**Controls**
+
+| Button | Action |
+|---|---|
+| KEY1 | Go to the Compass |
+| KEY2 | Go to the List (press again: visible only ↔ all planets) |
+| KEY3 | Screen off (any button wakes it) |
+| Compass: joystick right / left | Needle moves clockwise / counter-clockwise to the next planet |
+| List: joystick up / down | Move through the list |
+| List: joystick right or press | Open a planet's details |
+| Detail: joystick left or press | Back to the List |
+
+**Settings** (top of `physical_display.py`):
+- `ROTATE = 2` flips the screen *and* the joystick directions, if the HAT is mounted upside down
+- `REFRESH_SECONDS = 30` sets how often positions update
+- `SLEEP_AFTER = 300` turns the screen off after 5 idle minutes to prevent OLED burn-in
+
+### Start everything at boot
+
+Create `/etc/systemd/system/planets-web.service` (and a matching `planets-oled.service` pointing at `physical_display.py`):
+```ini
+[Unit]
+Description=Overhead web display
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/cade/planet-tracker
+ExecStart=/usr/bin/python3 /home/cade/planet-tracker/web_display.py
+Restart=on-failure
+User=cade
+
+[Install]
+WantedBy=multi-user.target
+```
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now planets-web planets-oled
 ```
 
-Set your location at the top of `track.py`.
+---
+
+## How the project is built
+
+Both web pages (the GitHub Pages app and the Pi page) are generated from **one design file**, so they always match:
+
+```
+ui_template.html  ──  python3 build_ui.py  ──►  docs/index.html   (web app)
+                                          └──►  web_display.py    (Pi page, inside it)
+```
+
+`build_ui.py` also writes the Home Screen app files (`docs/manifest.webmanifest`, and `docs/sw.js` for offline support). It also adds an integrity check to the astronomy library loaded from the CDN, so browsers refuse to run it if that file is ever changed. The library's fingerprint is saved in `astronomy.sri` after the first build, so later builds work without internet.
+
+**To change the look:** edit `ui_template.html`, run `python3 build_ui.py`, then commit and push.
+
+### Folder layout
+
+```
+planet-tracker/
+├── track.py                  planet math for the Pi
+├── web_display.py            Pi web page (rebuilt by build_ui.py)
+├── physical_display.py       OLED screen
+├── ui_template.html          the web design (edit this)
+├── ui_template_classic.html  an earlier design, kept for reference
+├── build_ui.py               builds both web pages + app files
+├── astronomy.sri             library fingerprint (created by build_ui.py)
+├── requirements.txt
+├── README.md
+└── docs/                     GitHub Pages site
+    ├── index.html
+    ├── manifest.webmanifest
+    ├── sw.js
+    └── icons/                app icons (iPhone, Android, browser)
+```
+
+### Publishing updates
+
+```bash
+cd ~/planet-tracker
+python3 build_ui.py
+sudo systemctl restart planets-web planets-oled   # if you use the boot services
+git add .
+git commit -m "describe what changed"
+git push
+```
+GitHub Pages (Settings → Pages → `main` branch, `/docs` folder) updates within a minute or two, and installed apps pick up the new version the next time they open.
+
+### Security
+
+- All data shown on the page is checked and cleaned before display (only real planet names, valid colors and numbers in range).
+- A Content Security Policy limits the page to its own code and the services it needs.
+- The CDN library is pinned to an exact version with an integrity check.
+- Saved locations are validated and rounded to about 1 km.
+
+---
+
+## Data and credits
+
+- **Planet positions (Pi):** [Skyfield](https://rhodesmill.org/skyfield/) with NASA JPL's DE421 data
+- **Planet positions (web app):** [Astronomy Engine](https://github.com/cosinekitty/astronomy)
+- **Cloud cover and forecast:** [Open-Meteo.com](https://open-meteo.com/)
+- **Place names:** [BigDataCloud](https://www.bigdatacloud.com/) free reverse geocoding
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Address already in use` | Another copy is running on port 8080. Run `sudo ss -ltnp \| grep :8080` to find it, or stop the service. |
+| Page says "Can't reach the Pi" | Start `web_display.py`, or check `sudo systemctl status planets-web` |
+| Phone compass or MyView won't start | They need the **https://** address (GitHub Pages or `tailscale serve`), and permission for motion and camera |
+| MyView labels are a little off | Open the sliders and nudge the compass fine-tune and field of view. Waving the phone in a figure-8 recalibrates its compass. |
+| OLED screen stays black | Check that SPI is on (`ls /dev/spidev*`) and the HAT is fully seated |
+| OLED text or joystick upside down | Set `ROTATE = 2` (or back to `0`) in `physical_display.py` |
+| `RPi.GPIO` / "Cannot determine SOC peripheral base address" | Pi 5: `sudo apt install python3-rpi-lgpio` |
+| Installed app shows an old version | Close and reopen it. It updates on the next open. |
+| Home Screen name didn't change after a rename | Remove the icon and add it again from the site |
