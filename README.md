@@ -68,6 +68,8 @@ Tells you when planets are actually visible, using position, darkness and the cl
 
 **Turn with my phone** (phones and tablets): a labeled button under the Compass dial and at the top of the Panoramic view. Tap it, point your phone, and the view follows where you're pointing, using the phone's compass. While it's on, it turns red and says "Following your phone". Tap it again to stop. iPhones ask for motion access the first time.
 
+**On computers** (windows 1000 px wide or more), a sidebar on the left holds the views, the **Below horizon** and **Night vision** switches, **What's new**, **Install** and a **Tracking** card with your location. A top bar shows the view's name, the one-line sky report and the time. Keyboard shortcuts: **1–5** switch views, **N** toggles night vision, **H** shows planets below the horizon. On the Earth tab's globe, **+** and **−** zoom.
+
 **What's new** (`updates.html`) lists every change to Overhead, newest first. It's linked from Settings on phones and from the bottom of the Compass tab on computers.
 
 **Cloud cover is always on.** The live cloud forecast from Open-Meteo feeds into the status ("Partly cloudy · 35% cloud cover"), dims planets on the Compass, Panoramic and MyView when it's cloudy, and drives Sky Status.

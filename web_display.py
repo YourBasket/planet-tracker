@@ -573,11 +573,83 @@ PAGE = r"""<!DOCTYPE html>
     .subtab[aria-selected="true"] .count { background: rgba(26,20,6,.16); color: #1a1406; }
     .ol-strip { height: 72px; }
   }
+  /* ================= COMPUTER LAYOUT (wide screens) ================= */
+  .only-desk { display: none; }
+  @media (min-width: 1000px) {
+    :root { --side-w: 248px; --top-h: 64px; }
+    body { padding-left: var(--side-w); }
+    .only-desk { display: flex; }
+    /* sidebar */
+    .bar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--side-w); z-index: 30; display: flex; flex-direction: column; align-items: stretch;
+           gap: 4px; padding: 20px 14px 16px; border-bottom: none; border-right: 1px solid var(--line);
+           background: linear-gradient(180deg, #0a0e1b, #070a14); backdrop-filter: none; -webkit-backdrop-filter: none; overflow-y: auto; }
+    .brand { padding: 2px 8px 18px; font-size: 1.15rem; letter-spacing: -.01em; }
+    .brand .logo { width: 36px; height: 36px; box-shadow: 0 0 22px rgba(242,196,109,.35); }
+    .brand .logo svg.i { width: 21px; height: 21px; }
+    .side-label { padding: 14px 10px 6px; color: var(--faint); font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .tabs { display: flex; flex-direction: column; gap: 2px; padding: 0; border: none; background: none; border-radius: 0; }
+    .tab { width: 100%; justify-content: flex-start; gap: 12px; padding: 0 12px; height: 44px; border-radius: 12px; font-size: .95rem; color: var(--mute); }
+    .tab svg.i { display: block; width: 20px; height: 20px; }
+    .tab:hover { background: rgba(244,241,234,.05); color: var(--ink); }
+    .tab[aria-selected="true"] { background: rgba(242,196,109,.14); color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
+    #tabCompass { order: 1; } #tabPano { order: 2; } #tabEarth { order: 3; } #tabStatus { order: 4; } #tabMyView { order: 5; }
+    /* display toggles and the bottom of the sidebar */
+    .tools { flex: 1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; }
+    .tools .side-label { order: 0; }
+    #setBtn { display: none !important; }
+    .bar .tool { order: 1; width: 100%; height: 44px; border-radius: 12px; border: none; background: transparent; display: flex; align-items: center;
+            justify-content: flex-start; gap: 12px; padding: 0 12px; color: var(--mute); }
+    .bar .tool:hover { background: rgba(244,241,234,.05); color: var(--ink); }
+    .bar .tool svg.i { width: 20px; height: 20px; flex: none; }
+    .bar .tool .tip { position: static; opacity: 1; background: none; padding: 0; font-size: .95rem; font-weight: 600; color: inherit; pointer-events: none; }
+    .bar .tool[aria-pressed="true"] { background: transparent; color: var(--ink); }
+    .bar .tool[aria-pressed="true"] svg.i { color: var(--gold); }
+    #allBtn::after, #nightBtn::after { content: ''; margin-left: auto; flex: none; width: 36px; height: 22px; border-radius: 11px; transition: background .2s;
+      background: radial-gradient(circle at 11px 50%, #fff 7px, transparent 7.5px), rgba(244,241,234,.16); }
+    #allBtn[aria-pressed="true"]::after, #nightBtn[aria-pressed="true"]::after {
+      background: radial-gradient(circle at 25px 50%, #1a1406 7px, transparent 7.5px), var(--gold); }
+    .side-link { order: 4; margin-top: auto; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px;
+                 color: var(--mute); text-decoration: none; font-weight: 600; font-size: .95rem; }
+    .side-link:hover { background: rgba(244,241,234,.05); color: var(--ink); }
+    .side-link svg.i { width: 20px; height: 20px; color: var(--gold); }
+    .bar .tool.install { order: 5; }
+    .bar .tool.install svg.i { color: var(--gold); }
+    .place { order: 6; margin-top: 10px; width: 100%; height: auto; min-height: 58px; padding: 10px 12px; border-radius: 16px; gap: 10px;
+             display: grid; grid-template-columns: auto 1fr auto; align-items: center; text-align: left; font-size: .95rem; font-weight: 600; background: var(--panel); }
+    .place::before { content: 'Tracking'; grid-column: 2; grid-row: 1; align-self: end; color: var(--gold); font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .place > svg.i:first-child { grid-column: 1; grid-row: 1 / span 2; width: 20px; height: 20px; }
+    .place #where { grid-column: 2; grid-row: 2; align-self: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .place > svg.i:last-child { grid-column: 3; grid-row: 1 / span 2; transform: rotate(-90deg); }
+    .js-updates:not(.side-link) { display: none; }             /* the link lives in the sidebar on computers */
+    /* top bar */
+    .topbar { position: sticky; top: 0; z-index: 20; height: var(--top-h); align-items: center; gap: 18px; padding: 0 28px;
+              background: rgba(5,7,15,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .topbar h1 { margin: 0; font-size: 1.3rem; letter-spacing: -.01em; white-space: nowrap; }
+    .top-status { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 14px; border-radius: 999px; background: var(--panel);
+                  border: 1px solid var(--line); color: var(--mute); font-size: .9rem; white-space: nowrap; overflow: hidden; }
+    .top-status svg.i { width: 18px; height: 18px; color: var(--gold); flex: none; }
+    .top-status b { color: var(--ink); font-weight: 600; }
+    .top-status span { overflow: hidden; text-overflow: ellipsis; }
+    .top-clock { margin-left: auto; color: var(--mute); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .top-clock b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+    /* location: a card that pops up beside the sidebar */
+    .locform { position: fixed; left: calc(var(--side-w) + 14px); bottom: 16px; z-index: 40; width: 380px; max-width: none; margin: 0;
+               box-shadow: 0 18px 50px rgba(0,0,0,.55); border-color: rgba(242,196,109,.35); animation: fade-up .2s ease-out; }
+    .locform #locClose { display: grid; width: 34px; height: 34px; border-radius: 50%; }
+    /* views get the room */
+    .compass-view, .status-view { max-width: 1280px; padding: 26px 28px 40px; gap: 24px; }
+    .compass-view { grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr); }
+    .dial-card { top: calc(var(--top-h) + 20px); padding: 22px; }
+    #viewCompass .status-card, .hud { display: none; }       /* the top bar already says this */
+    .stage { height: calc(100vh - var(--top-h) - 210px); min-height: 420px; max-height: none; }
+    .pano-view .sheet, #viewPano .sheet { max-width: 1280px; margin-left: auto; margin-right: auto; }
+  }
 </style>
 </head>
 <body>
   <header class="bar">
-    <div class="brand"><span class="logo" data-icon="orbit"></span><span class="name">Overhead</span></div>
+    <div class="brand"><span class="logo"><span data-icon="orbit"></span></span><span class="name">Overhead</span></div>
+    <div class="side-label only-desk">Views</div>
     <nav class="tabs" role="tablist" aria-label="View">
       <button class="tab" role="tab" id="tabCompass" aria-selected="true" aria-controls="viewCompass"><span data-icon="compass"></span>Compass</button>
       <button class="tab" role="tab" id="tabPano" aria-selected="false" aria-controls="viewPano"><span data-icon="panorama"></span>Panoramic</button>
@@ -586,15 +658,24 @@ PAGE = r"""<!DOCTYPE html>
       <button class="tab" role="tab" id="tabStatus" aria-selected="false" aria-controls="viewStatus" hidden><span data-icon="clock"></span>Sky Status</button>
     </nav>
     <div class="tools">
+      <div class="side-label only-desk">Display</div>
+      <a class="side-link only-desk js-updates" href="updates.html"><span data-icon="sparkle"></span><span>What's new</span></a>
       <button class="place" id="locBtn" aria-label="Location — tap to change"><span data-icon="pin"></span><span id="where">Set location</span><span class="chev" data-icon="chevDown"></span></button>
-      <button class="tool" id="allBtn" aria-pressed="false" aria-label="Show planets below the horizon"><span data-icon="layers"></span><span class="tip">Below horizon</span></button>
+      <button class="tool" id="allBtn" aria-pressed="false" aria-label="Show planets below the horizon" title="Shortcut: H"><span data-icon="layers"></span><span class="tip">Below horizon</span></button>
       <button class="tool" id="compassBtn" aria-pressed="false" aria-label="Live view: follow phone compass" hidden><span data-icon="navigation"></span><span class="live-txt">Live</span><span class="tip">Live view (phone compass)</span></button>
       <button class="tool install" id="installBtn" aria-label="Install app" hidden><span data-icon="download"></span><span class="tip">Install app</span></button>
-      <button class="tool" id="nightBtn" aria-pressed="false" aria-label="Red night-vision mode"><span data-icon="eye"></span><span class="tip">Night vision (red)</span></button>
+      <button class="tool" id="nightBtn" aria-pressed="false" aria-label="Red night-vision mode" title="Shortcut: N"><span data-icon="eye"></span><span class="tip">Night vision (red)</span></button>
       <button class="tool only-mobile" id="setBtn" aria-label="Settings"><span data-icon="sliders"></span></button>
     </div>
     <div class="status-line" id="statusLine" aria-live="polite">Looking up…</div>
   </header>
+
+  <!-- computers: page title, the sky report and the time across the top -->
+  <div class="topbar only-desk">
+    <h1 id="pageTitle">Compass</h1>
+    <div class="top-status" id="topStatus">Looking up…</div>
+    <div class="top-clock" id="topClock"></div>
+  </div>
 
   <div class="sheet-bg" id="installSheet" hidden>
     <div class="install-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
@@ -1101,6 +1182,8 @@ function render() {
   $$('.js-eyebrow').forEach(el => el.textContent = `${time} · ${up} visible`);
   const cl = clouds && !clouds.error ? `${Math.round(clouds.cover)}% clouds · ` : '';
   $('statusLine').innerHTML = `${icon(s.ic)}<b>${esc(s.title)}</b><span>· ${cl}${up} ${up === 1 ? 'planet' : 'planets'} up</span>`;
+  $('topStatus').innerHTML = $('statusLine').innerHTML;
+  $('topClock').innerHTML = `<b>${esc(time)}</b>${esc(new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }))}`;
   $('locTitle').textContent = data.location.name; $('locKicker').hidden = false;
   $('where').textContent = window.innerWidth < 760 ? (data.location.name.includes('°') ? data.location.name : data.location.name.split(',')[0])
     : data.location.name.includes('°') ? data.location.name : `${data.location.name} · ${coordText(data.location)}`;
@@ -1115,6 +1198,7 @@ function showError(msg) {
   $$('.js-title').forEach(el => el.textContent = 'Something went wrong');
   $$('.js-sub').forEach(el => el.textContent = msg);
   $('statusLine').innerHTML = `${icon('alert')}<b>Something went wrong</b>`;
+  $('topStatus').innerHTML = $('statusLine').innerHTML;
 }
 function select(name) {
   selected = selected === name ? null : name;
@@ -2792,6 +2876,7 @@ function setTab(t) {
   if (!['compass', 'pano', 'earth', 'status', 'myview'].includes(t)) t = 'compass';
   if (tab === 'myview' && t !== 'myview' && ar.running) stopMyView();         // camera off when you leave
   tab = t; store.set('planets-tab', t);
+  $('pageTitle').textContent = { compass: 'Compass', pano: 'Panoramic', earth: 'Earth', status: 'Sky Status', myview: 'MyView' }[t];
   history.replaceState(null, '', { pano: '#panoramic', compass: '#compass', earth: '#earth', status: '#status', myview: '#myview' }[t]);
   $('tabCompass').setAttribute('aria-selected', String(t === 'compass'));
   $('tabPano').setAttribute('aria-selected', String(t === 'pano'));
@@ -2867,6 +2952,25 @@ const syncLiveTips = () => {
 $$('[data-live]').forEach(b => b.addEventListener('click', () => $('compassBtn').click()));   // same tap, so iPhone still asks for motion access
 new MutationObserver(syncLiveTips).observe($('compassBtn'), { attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
 syncLiveTips();
+
+// keyboard shortcuts (computers): 1-5 switch views in sidebar order, N night vision, H below horizon
+const SIDE_ORDER = [['tabCompass', 'compass'], ['tabPano', 'pano'], ['tabEarth', 'earth'], ['tabStatus', 'status'], ['tabMyView', 'myview']];
+function numberTabs() {
+  let k = 0;
+  for (const [id] of SIDE_ORDER) { const b = $(id); if (b.hidden) delete b.dataset.key; else b.dataset.key = String(++k); }
+}
+numberTabs();
+new MutationObserver(numberTabs).observe(document.querySelector('.tabs'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target === globe && /^[-+=_]$/.test(e.key)) return;               // the globe uses + and - to zoom
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 9) {
+    const vis = SIDE_ORDER.filter(([id]) => !$(id).hidden);
+    if (vis[n - 1]) { e.preventDefault(); setTab(vis[n - 1][1]); $(vis[n - 1][0]).focus({ preventScroll: true }); }
+  } else if (e.key === 'n' || e.key === 'N') $('nightBtn').click();
+  else if (e.key === 'h' || e.key === 'H') $('allBtn').click();
+});
 
 // ================= update loop =================
 let firstData = true;
