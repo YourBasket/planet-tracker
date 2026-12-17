@@ -33,6 +33,19 @@ A globe you can spin by dragging (or with the arrow keys). The Sun, Moon and pla
 
 **Zooming out** (pinch, scroll wheel, the −/+ buttons, or the − and + keys) shrinks the Earth and moves each planet out to its real distance on a log scale, with dashed rings for the Moon's distance, 1 AU, 5 AU and 30 AU. That way the Moon sits close to Earth and Neptune sits far out, but everything still fits on screen. On the Pi, distances come from `track.py`, which now sends `dist` (in AU) for the Sun and every planet. It works on both the web app and the Pi page.
 
+**Observatory** (computers only, web version)
+Everything for a serious night of observing, calculated live for your location:
+- **Time slider** covering tonight, from 30 minutes before sunset to 30 minutes after sunrise, in local time or UTC.
+- **Tonight at a glance:** the best window (Sun 18° or more down, Moon down, clouds under 30%), astronomical darkness and how long it lasts, the Moon's phase and rise/set, and sunset, sunrise and civil, nautical and astronomical twilight.
+- **Hour-by-hour conditions** from Open-Meteo: darkness, cloud cover, humidity, dew risk (from the temperature–dew point spread), wind and the Moon's altitude. Seeing isn't included because there's no free forecast for it.
+- **Planet table:** constellation, RA/Dec of date (hours or degrees), Alt/Az, magnitude, apparent size, illumination, and rise, transit and set times, with a status. Sortable columns, plus a "Only what I can see" filter.
+- **Details** for the picked planet: airmass, transit height, best time tonight, elongation, separation from the Moon, distance, light time, and an altitude chart with twilight shading, the Moon's path and an airmass scale.
+- **Tonight's plan** (saved on your device), ordered by transit, with **Export list (CSV)** and session notes.
+- **Coming up:** Moon phases, meteor shower peaks, oppositions, Mercury and Venus greatest elongations, and solstices and equinoxes.
+- **Accessibility:** real tables with headers and announced sort order, labeled buttons with 44 px targets, a skip link, visible focus, three text sizes, a high-contrast theme and a true red night theme.
+
+It's hidden on phones and tablets and on the Pi page.
+
 **MyView** (phones and tablets only)
 Point your phone at the sky and every planet, the Moon and the Sun are labeled on the live camera picture. It also has:
 - a horizon line with N/E/S/W markers drawn over the picture, and arrows at the screen edge pointing to off-screen planets
@@ -40,11 +53,13 @@ Point your phone at the sky and every planet, the Moon and the Sun are labeled o
 - **Adjustments:** field of view (to match your camera's zoom) and a compass fine-tune, saved on your device
 - support for portrait and landscape, with smoothed sensor readings
 
+On a computer, the MyView tab shows a **QR code** of its own link (plus a Copy link button). Scan it with your phone's camera to open MyView there. The code is generated in the browser, with no extra library or internet needed.
+
 The camera picture never leaves your phone: nothing is recorded or uploaded, and the camera turns off when you leave the tab. On a computer, MyView explains that it needs a phone and gives you a link to copy.
 
 **Sky Status**
-Tells you when planets are actually visible, using position, darkness and the cloud forecast. It has two sections:
-- **Planets:** a card for each planet:
+Tells you when planets are actually visible, using position, darkness and the cloud forecast. It has three sections:
+- **Now:** a card for each planet:
   - **Visible now** (where to look, until when, and why it ends, e.g. "then clouds roll in · back tonight at 11:00 PM")
   - **Next visible** ("Tomorrow at 4:40 PM", where it appears and for how long)
   - **Not this week**
@@ -54,6 +69,7 @@ Tells you when planets are actually visible, using position, darkness and the cl
   - **Tonight's planner:** a sunset-to-sunrise timeline with a sky row (twilight, darkness, clouds), a row per planet showing when it's up and when it's visible, rise/highest/set times, the best hour highlighted and a "now" line
   - a 24-hour cloud forecast strip (tap an hour to see its cloud cover and whether it's good for viewing)
   - **How "visible" is decided:** a planet counts as visible when it's at least **5° above the horizon**, the sky is **dark** (the Sun 6° or more below the horizon; the Moon counts any time it's up), and **cloud cover is under 50%**. It checks up to 7 days ahead.
+- **Events:** what's happening in the sky in the next 30 days, worked out for your location: Moon phases, supermoons, lunar eclipses (and whether the Moon is up for them where you are), solar eclipses visible from your location, the Moon and planets passing close together (with how far apart and whether to look in the evening or before dawn), meteor shower peaks (with how much moonlight will get in the way), oppositions, the best times to see Mercury and Venus, and solstices and equinoxes. The Observatory tab's "Coming up" list uses the same events.
 
 ### Top bar (shared by every tab)
 
@@ -68,7 +84,7 @@ Tells you when planets are actually visible, using position, darkness and the cl
 
 **Turn with my phone** (phones and tablets): a labeled button under the Compass dial and at the top of the Panoramic view. Tap it, point your phone, and the view follows where you're pointing, using the phone's compass. While it's on, it turns red and says "Following your phone". Tap it again to stop. iPhones ask for motion access the first time.
 
-**On computers** (windows 1000 px wide or more), a sidebar on the left holds the views, the **Below horizon** and **Night vision** switches, **What's new**, **Install** and a **Tracking** card with your location. A top bar shows the view's name, the one-line sky report and the time. Keyboard shortcuts: **1–5** switch views, **N** toggles night vision, **H** shows planets below the horizon. On the Earth tab's globe, **+** and **−** zoom.
+**On computers** (windows 1000 px wide or more), a sidebar on the left holds the views, the **Below horizon** and **Night vision** switches, **What's new**, **Install** and a **Tracking** card with your location. A top bar shows the view's name, the one-line sky report and the time. Keyboard shortcuts: **1–6** switch views, **N** toggles night vision, **H** shows planets below the horizon. On the Earth tab's globe, **+** and **−** zoom.
 
 **What's new** (`updates.html`) lists every change to Overhead, newest first. It's linked from Settings on phones and from the bottom of the Compass tab on computers.
 
@@ -203,6 +219,8 @@ ui_template.html  ──  python3 build_ui.py  ──►  docs/index.html   (web
 
 **To change the look:** edit `ui_template.html`, run `python3 build_ui.py`, then commit and push.
 
+**To test before pushing:** run `./test_site.sh` on the Pi. It rebuilds the site and serves it at `http://localhost:8000`, or `http://<your Pi's address>:8000` from a phone or computer on the same network. Press Ctrl+C to stop.
+
 **To add update notes:** add a new entry at the top of `docs/updates.html` for every change, and don't edit the older entries, so the page keeps a full history. Move the "New" tag to the newest entry, then run `python3 build_ui.py` so installed apps pick up the new page.
 
 ### Folder layout
@@ -214,6 +232,7 @@ planet-tracker/
 ├── physical_display.py       OLED screen
 ├── ui_template.html          the web design (edit this)
 ├── ui_template_classic.html  an earlier design, kept for reference
+├── test_site.sh              builds the site and serves it at http://localhost:8000 for testing
 ├── build_ui.py               builds both web pages + app files
 ├── astronomy.sri             library fingerprint (created by build_ui.py)
 ├── land.json                 coastlines for the Earth tab (created by build_ui.py)

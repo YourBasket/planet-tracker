@@ -311,6 +311,9 @@ PAGE = r"""<!DOCTYPE html>
   .ar-start-card p { color: var(--mute); margin: 0 0 16px; line-height: 1.5; }
   .ar-start-card .btn { padding: 12px 20px; font-size: 1rem; }
   .ar-start-card .ar-note { font-size: .8rem; color: var(--faint); margin: 14px 0 0; }
+  .ar-qr { width: 210px; height: 210px; margin: 4px auto 14px; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,.06); }
+  .ar-qr svg { display: block; width: 100%; height: 100%; }
+  .ar-qr:empty { display: none; }
   .ar-link { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 4px 0 14px; }
   .ar-link span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; color: var(--ink);
                   background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
@@ -472,6 +475,122 @@ PAGE = r"""<!DOCTYPE html>
   .sun-dot { display: block; width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle, #fff2c0, #ffd35c 55%, #f0a020); box-shadow: 0 0 12px rgba(255,211,92,.6); }
   #earthRows .prow { cursor: pointer; }
 
+  /* ================= SKY STATUS → EVENTS ================= */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ev-head h2 { margin: 4px 0 2px; font-size: 1.15rem; }
+  .ev-head p { margin: 0; color: var(--mute); font-size: .9rem; }
+  .ev-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .ev { display: flex; gap: 14px; padding: 14px 16px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .ev-date { flex: none; width: 54px; border-radius: 14px; background: var(--panel-2); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0;
+             font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); align-self: flex-start; }
+  .ev-date b { font-size: 1.45rem; line-height: 1.1; color: var(--ink); letter-spacing: 0; }
+  .ev-body { min-width: 0; }
+  .ev-top { display: flex; align-items: center; gap: 8px; }
+  .ev-top svg.i { width: 18px; height: 18px; color: var(--gold); flex: none; }
+  .ev-top h3 { margin: 0; font-size: 1rem; }
+  .ev-body p { margin: 4px 0 6px; color: var(--mute); font-size: .88rem; line-height: 1.4; }
+  .ev-when { font-size: .8rem; font-weight: 700; color: var(--gold); }
+  .ev-eclipse { border-color: rgba(242,196,109,.5); }
+  .ev-eclipse .ev-date { background: rgba(242,196,109,.18); }
+  .ev-empty { color: var(--mute); }
+  @media (max-width: 760px) { .ev-list { grid-template-columns: 1fr; } }
+
+  /* ================= OBSERVATORY TAB (computers) ================= */
+  #tabObs { order: 5; }
+  .obs-view { --o-bg: #070a12; --o-panel: #0f1420; --o-panel2: #161d2c; --o-text: #f2f0ea; --o-mute: #b8bfcd; --o-line: #2a3244;
+              --o-accent: #f2c46d; --o-on: #1a1406; --o-good: #7fe0a0; --o-warn: #f2c46d; --o-bad: #ff9b8a; --o-heat: 242,196,109; --o-sel: rgba(242,196,109,.1);
+              background: var(--o-bg); color: var(--o-text); font-size: 16px; line-height: 1.45; padding: 22px 28px 40px; display: flex; flex-direction: column; gap: 18px; max-width: 1440px; margin: 0 auto; position: relative; }
+  .obs-view[data-theme="contrast"] { --o-bg: #000; --o-panel: #000; --o-panel2: #141414; --o-text: #fff; --o-mute: #ececec; --o-line: #fff; --o-accent: #ffd23f; --o-on: #000;
+              --o-good: #7dffa8; --o-warn: #ffd23f; --o-bad: #ff8f8f; --o-heat: 255,210,63; --o-sel: #262626; }
+  .obs-view[data-theme="red"] { --o-bg: #000; --o-panel: #0b0101; --o-panel2: #170303; --o-text: #ff6b5a; --o-mute: #e0503f; --o-line: #4a120d; --o-accent: #ff8a78; --o-on: #000;
+              --o-good: #ff8a78; --o-warn: #ff6b5a; --o-bad: #c9402f; --o-heat: 255,107,90; --o-sel: #220505; }
+  .obs-view[data-size="s"] { font-size: 14px; } .obs-view[data-size="l"] { font-size: 19px; }
+  .obs-view .mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+  .obs-view h2, .obs-view h3 { margin: 0; }
+  .obs-view h2 { font-size: 1.6em; letter-spacing: -.01em; } .obs-view h3 { font-size: 1.15em; }
+  .obs-view a { color: var(--o-accent); }
+  .obs-view button { font: inherit; color: var(--o-text); min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--o-line); background: transparent; font-weight: 600; font-size: .9em; cursor: pointer; }
+  .obs-view button[aria-pressed="true"] { background: var(--o-accent); color: var(--o-on); border-color: var(--o-accent); }
+  .obs-view :focus-visible { outline: 3px solid #7ab8ff; outline-offset: 2px; }
+  .obs-view[data-theme="red"] :focus-visible { outline-color: #ff8a78; }
+  .obs-skip { position: absolute; left: 28px; top: -60px; z-index: 5; padding: 10px 16px; border-radius: 10px; background: var(--o-accent); color: var(--o-on) !important; font-weight: 700; text-decoration: none; }
+  .obs-skip:focus { top: 10px; }
+  .obs-sub { color: var(--o-mute); font-size: .9em; }
+  .obs-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 28px; }
+  .obs-where { flex: 1 1 320px; min-width: 0; } .obs-where p { margin: 4px 0 0; color: var(--o-mute); }
+  .obs-time { flex: 1 1 360px; min-width: 260px; display: flex; flex-direction: column; gap: 2px; }
+  .obs-time label { display: flex; justify-content: space-between; font-weight: 600; }
+  .obs-time input { width: 100%; accent-color: var(--o-accent); height: 28px; margin: 0; }
+  .obs-ticks { display: flex; justify-content: space-between; font-size: .8em; color: var(--o-mute); }
+  .obs-settings { display: flex; flex-wrap: wrap; gap: 10px; }
+  .obs-seg { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--o-line); border-radius: 12px; }
+  .obs-seg button { border: none; border-radius: 9px; min-width: 44px; }
+  .obs-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: 12px; }   /* reflows as the text grows */
+  .obs-card, .obs-panel { padding: 16px 18px; border-radius: 16px; background: var(--o-panel); border: 1px solid var(--o-line); min-width: 0; }
+  .obs-k { font-size: .76em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--o-mute); }
+  .obs-big { margin-top: 4px; font-size: 1.25em; font-weight: 700; }
+  .obs-moon { display: flex; gap: 14px; align-items: center; }
+  .obs-moon svg { flex: none; }
+  .obs-twi { margin: 6px 0 0; display: grid; grid-template-columns: auto auto auto; justify-content: start; gap: 2px 12px; font-size: .85em; }
+  .obs-twi dt { color: var(--o-mute); white-space: nowrap; } .obs-twi dd { margin: 0; white-space: nowrap; }
+  .obs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+  .obs-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .obs-scroll { overflow-x: auto; margin-top: 10px; }
+  .obs-view table { border-collapse: collapse; width: 100%; }
+  .obs-cond { min-width: 54em; font-size: .88em; }
+  .obs-cond td, .obs-cond th { white-space: nowrap; }
+  .obs-cond th { padding: 6px 6px; font-weight: 600; text-align: left; white-space: nowrap; }
+  .obs-cond thead th { text-align: center; color: var(--o-mute); font-weight: 500; border-bottom: 2px solid transparent; }
+  .obs-cond thead th.now { color: var(--o-text); font-weight: 800; border-bottom-color: var(--o-accent); }
+  .obs-cond td { padding: 6px 2px; text-align: center; border: 2px solid var(--o-panel); border-radius: 6px; }
+  .obs-cond td.warn { color: var(--o-bad); font-weight: 700; }
+  .obs-split { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .obs-split > * { flex: 1 1 420px; }
+  .obs-main { flex: 1 1 100%; }
+  /* the details sit under the table: facts and chart side by side when there's room */
+  .obs-detail { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px 24px; align-items: start; }
+  .obs-detail > .obs-row { grid-column: 1 / -1; }
+  @media (min-width: 1700px) { .obs-main { flex: 999 1 900px; } .obs-detail { flex: 1 1 400px; grid-template-columns: 1fr; } }
+  .obs-eph { min-width: 58em; font-size: .9em; }
+  .obs-eph caption { text-align: left; color: var(--o-mute); font-size: .9em; padding-bottom: 6px; }
+  .obs-eph th, .obs-eph td { border-bottom: 1px solid var(--o-line); white-space: nowrap; }
+  .obs-eph thead th { padding: 0; }
+  .obs-eph thead button { width: 100%; border: none; border-radius: 0; padding: 0 6px; text-align: inherit; background: transparent !important; color: var(--o-text) !important; }
+  .obs-eph thead th[aria-sort="ascending"] button, .obs-eph thead th[aria-sort="descending"] button { color: var(--o-accent) !important; }
+  .obs-eph td { padding: 0 6px; }
+  .obs-eph .r { text-align: right; } .obs-eph .l { text-align: left; }
+  .obs-eph tbody th { padding: 0; text-align: left; }
+  .obs-eph tbody th button { width: 100%; min-height: 44px; border: none; border-radius: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; text-align: left; padding: 0 8px; background: transparent !important; color: var(--o-text) !important; }
+  .obs-eph tbody tr.on { background: var(--o-sel); }
+  .obs-eph .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .obs-view[data-theme="red"] .obs-eph .dot { background: var(--o-text) !important; }
+  .obs-eph .m { color: var(--o-mute); }
+  .obs-eph .b { font-weight: 700; }
+  .st-good { color: var(--o-good); font-weight: 700; } .st-warn { color: var(--o-warn); font-weight: 700; } .st-off { color: var(--o-mute); font-weight: 700; }
+  .obs-empty { margin: 14px 4px; }
+  .obs-selname { font-size: 1.5em !important; }
+  .obs-status { font-weight: 700; }
+  .obs-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .obs-facts div { padding: 10px 12px; border-radius: 12px; background: var(--o-panel2); }
+  .obs-facts dt { font-size: .74em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--o-mute); }
+  .obs-facts dd { margin: 2px 0 0; font-weight: 600; }
+  .obs-chart { margin: 0; }
+  .obs-chart figcaption { display: flex; justify-content: space-between; font-size: .85em; color: var(--o-mute); }
+  .obs-chart svg { width: 100%; display: block; margin-top: 4px; }
+  .obs-plan { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .obs-plan li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 6px 4px 12px; border-radius: 12px; background: var(--o-panel2); }
+  .obs-plan .t { font-weight: 700; min-width: 5.5em; }
+  .obs-plan .n { flex: 1; min-width: 0; }
+  .obs-plan button { min-width: 44px; min-height: 44px; padding: 0; border: none; display: grid; place-items: center; }
+  .obs-notes-l { display: block; margin-top: 12px; font-weight: 600; }
+  .obs-view textarea { width: 100%; box-sizing: border-box; margin-top: 4px; resize: vertical; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--o-line); background: var(--o-bg); color: var(--o-text); font: inherit; }
+  .obs-events { margin: 10px 0 0; padding: 0; list-style: none; }
+  .obs-events li { display: grid; grid-template-columns: 6.5em 1fr; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--o-line); }
+  .obs-events .d { font-weight: 700; }
+  .obs-credit { margin: 0; color: var(--o-mute); font-size: .85em; }
+  /* computers only: the tab doesn't exist on phones and tablets */
+  @media (max-width: 999px) { #tabObs { display: none !important; } }
+
   /* ================= MOBILE LAYOUT (phones) ================= */
   .status-line, .only-mobile, .live-txt { display: none; }
   .set-card h2 { margin: 4px 0 14px; }
@@ -592,7 +711,7 @@ PAGE = r"""<!DOCTYPE html>
     .tab svg.i { display: block; width: 20px; height: 20px; }
     .tab:hover { background: rgba(244,241,234,.05); color: var(--ink); }
     .tab[aria-selected="true"] { background: rgba(242,196,109,.14); color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
-    #tabCompass { order: 1; } #tabPano { order: 2; } #tabEarth { order: 3; } #tabStatus { order: 4; } #tabMyView { order: 5; }
+    #tabCompass { order: 1; } #tabPano { order: 2; } #tabEarth { order: 3; } #tabStatus { order: 4; } #tabObs { order: 5; } #tabMyView { order: 6; }
     /* display toggles and the bottom of the sidebar */
     .tools { flex: 1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; }
     .tools .side-label { order: 0; }
@@ -641,6 +760,7 @@ PAGE = r"""<!DOCTYPE html>
     .compass-view { grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr); }
     .dial-card { top: calc(var(--top-h) + 20px); padding: 22px; }
     #viewCompass .status-card, .hud { display: none; }       /* the top bar already says this */
+    .myview { height: auto; min-height: calc(100vh - var(--top-h)); }   /* computers: room for the phone card and its QR code */
     .stage { height: calc(100vh - var(--top-h) - 210px); min-height: 420px; max-height: none; }
     .pano-view .sheet, #viewPano .sheet { max-width: 1280px; margin-left: auto; margin-right: auto; }
   }
@@ -656,6 +776,7 @@ PAGE = r"""<!DOCTYPE html>
       <button class="tab" role="tab" id="tabEarth" aria-selected="false" aria-controls="viewEarth"><span data-icon="globe"></span>Earth</button>
       <button class="tab" role="tab" id="tabMyView" aria-selected="false" aria-controls="viewMyView" hidden><span data-icon="camera"></span>MyView</button>
       <button class="tab" role="tab" id="tabStatus" aria-selected="false" aria-controls="viewStatus" hidden><span data-icon="clock"></span>Sky Status</button>
+      <button class="tab" role="tab" id="tabObs" aria-selected="false" aria-controls="viewObs" hidden><span data-icon="telescope"></span>Observatory</button>
     </nav>
     <div class="tools">
       <div class="side-label only-desk">Display</div>
@@ -749,9 +870,16 @@ PAGE = r"""<!DOCTYPE html>
     </section>
 
     <nav class="subtabs" role="tablist" aria-label="Sky Status sections">
-      <button class="subtab" role="tab" data-sub="planets" aria-selected="true"><span data-icon="orbit"></span>Planets<span class="count" id="subCountPlanets"></span></button>
+      <button class="subtab" role="tab" data-sub="planets" aria-selected="true"><span data-icon="orbit"></span>Now<span class="count" id="subCountPlanets"></span></button>
       <button class="subtab" role="tab" data-sub="tonight" aria-selected="false"><span data-icon="stars"></span>Tonight<span class="count" id="subCountTonight"></span></button>
+      <button class="subtab" role="tab" data-sub="events" aria-selected="false"><span data-icon="calendar"></span>Events<span class="count" id="subCountEvents"></span></button>
     </nav>
+
+    <!-- Events: what's happening in the sky in the next 30 days -->
+    <section class="subpanel" data-panel="events" hidden aria-labelledby="evHead">
+      <div class="ev-head"><h2 id="evHead">The next 30 days</h2><p>Eclipses, the Moon, meteor showers, planets passing close together and more, worked out for your location.</p></div>
+      <ul class="ev-list" id="evList"></ul>
+    </section>
 
     <!-- Planets: one card per planet -->
     <section class="subpanel" data-panel="planets">
@@ -826,6 +954,89 @@ PAGE = r"""<!DOCTYPE html>
     </section>
   </main>
 
+  <!-- ================= OBSERVATORY TAB: the numbers for serious observing (computers, web version) ================= -->
+  <main class="obs-view" id="viewObs" role="tabpanel" aria-labelledby="tabObs" hidden data-theme="standard" data-size="m">
+    <a class="obs-skip" href="#obsTable">Skip to the planet table</a>
+    <header class="obs-head">
+      <div class="obs-where">
+        <h2>Tonight from <span id="obsPlace">your location</span></h2>
+        <p id="obsDateLine"></p>
+      </div>
+      <div class="obs-time">
+        <label for="obsTime"><span>Time</span><span class="mono" id="obsTimeLabel"></span></label>
+        <input id="obsTime" type="range" min="0" max="56" step="1" value="0">
+        <div class="obs-ticks" id="obsTicks" aria-hidden="true"></div>
+      </div>
+      <div class="obs-settings" role="group" aria-label="Observatory display settings">
+        <div class="obs-seg" role="group" aria-label="Theme">
+          <button data-obs-theme="standard">Standard</button><button data-obs-theme="contrast">High contrast</button><button data-obs-theme="red">Night red</button>
+        </div>
+        <div class="obs-seg" role="group" aria-label="Text size">
+          <button data-obs-size="s" aria-label="Small text" style="font-size:.8em">A</button><button data-obs-size="m" aria-label="Medium text">A</button><button data-obs-size="l" aria-label="Large text" style="font-size:1.25em">A</button>
+        </div>
+        <div class="obs-seg" role="group" aria-label="Clock">
+          <button data-obs-utc="0">Local</button><button data-obs-utc="1">UTC</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="obs-glance" aria-label="Tonight at a glance">
+      <div class="obs-card"><div class="obs-k">Best window</div><div class="obs-big mono" id="obsBest">—</div><div class="obs-sub" id="obsBestWhy"></div></div>
+      <div class="obs-card"><div class="obs-k">Astronomical darkness</div><div class="obs-big mono" id="obsDark">—</div><div class="obs-sub" id="obsDarkLen"></div></div>
+      <div class="obs-card obs-moon"><svg viewBox="0 0 46 46" width="46" height="46" role="img" id="obsMoonPic" aria-label="Moon phase"></svg><div><div class="obs-k">Moon</div><b id="obsMoonPhase">—</b><div class="obs-sub" id="obsMoonTimes"></div></div></div>
+      <div class="obs-card"><div class="obs-k">Sun and twilight</div><dl class="obs-twi" id="obsTwilight"></dl></div>
+    </section>
+
+    <section class="obs-panel" aria-labelledby="obsCondH">
+      <div class="obs-row"><h3 id="obsCondH">Observing conditions</h3><span class="obs-sub">Darker cells are better. Seeing isn't included: there's no free forecast for it.</span></div>
+      <div class="obs-scroll"><table class="obs-cond" id="obsCond"></table></div>
+    </section>
+
+    <div class="obs-split">
+      <section class="obs-panel obs-main" id="obsTable" aria-labelledby="obsTableH" tabindex="-1">
+        <div class="obs-row">
+          <h3 id="obsTableH">Planets</h3>
+          <div class="obs-btns"><button id="obsVisBtn" aria-pressed="false">Only what I can see</button><button id="obsRaBtn">RA in degrees</button></div>
+        </div>
+        <div class="obs-scroll">
+          <table class="obs-eph">
+            <caption>Click a column name to sort, or a planet for details. Alt and Az are for your location; RA and Dec are for the current date.</caption>
+            <thead><tr id="obsHead"></tr></thead>
+            <tbody id="obsBody"></tbody>
+          </table>
+          <p class="obs-sub obs-empty" id="obsEmpty" hidden>Nothing is visible at this time. Move the time slider, or turn off "Only what I can see".</p>
+        </div>
+      </section>
+      <aside class="obs-panel obs-detail" aria-labelledby="obsSelName">
+        <div class="obs-row">
+          <div><h3 id="obsSelName" class="obs-selname">—</h3><div id="obsSelStatus" class="obs-status"></div></div>
+          <button id="obsPlanBtn" aria-pressed="false">+ Add to plan</button>
+        </div>
+        <dl class="obs-facts" id="obsFacts"></dl>
+        <figure class="obs-chart">
+          <figcaption><span>Altitude tonight (dashed: Moon)</span><span>airmass</span></figcaption>
+          <svg viewBox="0 0 360 170" id="obsChart" role="img" aria-label="Altitude chart"></svg>
+        </figure>
+      </aside>
+    </div>
+
+    <div class="obs-split">
+      <section class="obs-panel" aria-labelledby="obsPlanH">
+        <div class="obs-row"><h3 id="obsPlanH">Tonight's plan</h3><button id="obsExport">Export list (CSV)</button></div>
+        <p class="obs-sub">Ordered by when each target is highest. Add targets from the planet details.</p>
+        <ol class="obs-plan" id="obsPlan"></ol>
+        <p class="obs-sub" id="obsPlanEmpty" hidden>Your plan is empty.</p>
+        <label for="obsNotes" class="obs-notes-l">Session notes <span class="obs-sub">(saved on this device)</span></label>
+        <textarea id="obsNotes" rows="3" placeholder="Equipment, eyepieces, what you saw…"></textarea>
+      </section>
+      <section class="obs-panel" aria-labelledby="obsEvH">
+        <h3 id="obsEvH">Coming up</h3>
+        <ul class="obs-events" id="obsEvents"></ul>
+      </section>
+    </div>
+    <p class="obs-credit">Positions from Astronomy Engine · weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></p>
+  </main>
+
   <!-- ================= MYVIEW TAB: camera view (web version only) ================= -->
   <main class="myview" id="viewMyView" role="tabpanel" aria-labelledby="tabMyView" hidden>
     <div class="ar-stage" id="arStage">
@@ -853,10 +1064,11 @@ PAGE = r"""<!DOCTYPE html>
           <div class="ar-start-icon"><span data-icon="phone"></span></div>
           <h2>MyView works best on your phone</h2>
           <ul class="howto">
-            <li><b>Open this page on a phone or tablet</b> to use MyView</li>
+            <li><b>Scan the code</b> with your phone's camera to open MyView</li>
             <li>It needs a camera and motion sensors, which computers don't have</li>
-            <li><b>Copy the link</b> to send it to yourself</li>
+            <li><b>Or copy the link</b> to send it to yourself</li>
           </ul>
+          <div class="ar-qr" id="arQr"></div>
           <div class="ar-link"><span id="arPageUrl"></span><button class="btn ghost" id="arCopyBtn"><span data-icon="copy"></span>Copy link</button></div>
         </div>
       </div>
@@ -933,6 +1145,10 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
   phoneTurn: '<rect x="8" y="4.5" width="8" height="15" rx="2"/><path d="M11 16.5h2"/><path d="M4.6 9a8.5 8.5 0 0 0 0 6"/><path d="M3.2 13.6l1.4 1.4 1.4-1.4"/><path d="M19.4 15a8.5 8.5 0 0 0 0-6"/><path d="M20.8 10.4 19.4 9l-1.4 1.4"/>',
+  telescope: '<path d="M3.5 13.5l12-6 2 4-12 6z"/><path d="M15.5 7.5l3-1.5 2 4-3 1.5"/><path d="M9 15.5L6.5 21M11 15l2.5 6"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
+  eclipse: '<circle cx="12" cy="12" r="8"/><path d="M15 4.6a8 8 0 0 1 0 14.8A8 8 0 0 0 15 4.6z" fill="currentColor"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2v.3"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
@@ -960,6 +1176,96 @@ const ICONS = {
 // ---------- safety: escape text and check data before it goes into the page ----------
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v, lo, hi, dflt = 0) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : dflt; };
+
+// ================= QR code (byte mode, medium error correction, versions 1–10) =================
+// A small self-contained encoder so the MyView link can be scanned from a computer screen, offline, without another library.
+const QR = (() => {
+  const RAW = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];          // codewords per version
+  const BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];                      // error-correction blocks (level M)
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];               // error-correction codewords per block (level M)
+  const ALIGN = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; } return z & 0xff; };
+  function rsDivisor(n) { const d = new Array(n).fill(0); d[n - 1] = 1; let root = 1;
+    for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) { d[j] = mul(d[j], root); if (j + 1 < n) d[j] ^= d[j + 1]; } root = mul(root, 2); } return d; }
+  function rsRemainder(data, div) { const r = new Array(div.length).fill(0);
+    for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; }
+
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver = 1;
+    for (; ver <= 10; ver++) { const cap = RAW[ver] - BLOCKS[ver] * ECC[ver], countBits = ver < 10 ? 8 : 16; if (4 + countBits + bytes.length * 8 <= cap * 8) break; }
+    if (ver > 10) return null;                                                   // too long for this little encoder
+    const cap = RAW[ver] - BLOCKS[ver] * ECC[ver], bits = [];
+    const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0; data.length < cap; p++) data.push(p % 2 ? 0x11 : 0xec);
+    // split into blocks, add error correction, interleave
+    const nb = BLOCKS[ver], ec = ECC[ver], raw = RAW[ver], shortN = nb - raw % nb, shortLen = Math.floor(raw / nb), div = rsDivisor(ec), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const dat = data.slice(k, k + shortLen - ec + (i < shortN ? 0 : 1)); k += dat.length;
+      const e = rsRemainder(dat, div); if (i < shortN) dat.push(0); blocks.push(dat.concat(e)); }
+    const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - ec || j >= shortN) all.push(b[i]); });
+    // the grid
+    const n = ver * 4 + 17, m = [], fn = [];
+    for (let y = 0; y < n; y++) { m.push(new Array(n).fill(false)); fn.push(new Array(n).fill(false)); }
+    const set = (x, y, v) => { m[y][x] = v; fn[y][x] = true; };
+    for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }            // timing
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < n && y >= 0 && y < n) { const d = Math.max(Math.abs(dx), Math.abs(dy)); set(x, y, d !== 2 && d !== 4); } } };
+    finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+    const al = ALIGN[ver];
+    al.forEach((a, i) => al.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+    const format = mask => { const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = ((d << 10) | r) ^ 0x5412;
+      const bit = i => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+      set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(i));
+      set(8, n - 8, true); };
+    format(0);                                                                        // reserve the spots
+    if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25); const b = (ver << 12) | r;
+      for (let i = 0; i < 18; i++) { const v = ((b >>> i) & 1) === 1, a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, v); set(c, a, v); } }
+    // data in the zigzag
+    let bi = 0;
+    for (let right = n - 1; right >= 1; right -= 2) { if (right === 6) right = 5;
+      for (let v = 0; v < n; v++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n - 1 - v : v;
+        if (!fn[y][x] && bi < all.length * 8) { m[y][x] = ((all[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1; bi++; } } }
+    // pick the mask that's easiest to scan
+    const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => (x * y) % 2 + (x * y) % 3 === 0,
+      (x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0, (x, y) => ((x + y) % 2 + (x * y) % 3) % 2 === 0];
+    const apply = k => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fn[y][x] && MASKS[k](x, y)) m[y][x] = !m[y][x]; };
+    const penalty = () => { let p = 0, dark = 0;
+      for (let y = 0; y < n; y++) for (let pass = 0; pass < 2; pass++) { let run = 1;
+        for (let i = 1; i < n; i++) { const a = pass ? m[i][y] : m[y][i], b = pass ? m[i - 1][y] : m[y][i - 1]; if (a === b) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+      for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { const c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3; }
+      const pat = [true, false, true, true, true, false, true];
+      for (let y = 0; y < n; y++) for (let x = 0; x + 7 <= n; x++) for (const pass of [0, 1]) {
+        if (pat.every((v, i) => (pass ? m[x + i][y] : m[y][x + i]) === v)) {
+          const before = x >= 4 && [1, 2, 3, 4].every(i => !(pass ? m[x - i][y] : m[y][x - i]));
+          const after = x + 11 <= n && [7, 8, 9, 10].every(i => !(pass ? m[x + i][y] : m[y][x + i]));
+          if (before || after) p += 40; } }
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) dark++;
+      return p + Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10; };
+    let best = 0, bestP = Infinity;
+    for (let k = 0; k < 8; k++) { apply(k); format(k); const p = penalty(); if (p < bestP) { bestP = p; best = k; } apply(k); }
+    apply(best); format(best);
+    return m;
+  }
+
+  // the code as an SVG: dark squares on white with the standard 4-square quiet border
+  function svg(text, label) {
+    const m = encode(text); if (!m) return '';
+    const n = m.length, q = 4, size = n + q * 2; let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + q} ${y + q}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(label || 'QR code')}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return { encode, svg };
+})();
+
 const PLANET_NAMES = ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'];
 const safeColor = c => /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#cccccc';
 const cleanText = (t, max = 80) => String(t == null ? '' : t).replace(/[\u0000-\u001f]/g, '').slice(0, max);
@@ -997,7 +1303,7 @@ let hover = null;                 // planet under the mouse in the compass list
 let showAll = store.get('planets-all') === '1';
 const useClouds = true;                // cloud cover is always part of the picture
 let night = store.get('planets-night') === '1';
-const tabFromHash = () => ({ '#panoramic': 'pano', '#compass': 'compass', '#earth': 'earth', '#status': 'status', '#myview': 'myview' })[location.hash];
+const tabFromHash = () => ({ '#panoramic': 'pano', '#compass': 'compass', '#earth': 'earth', '#status': 'status', '#myview': 'myview', '#observatory': 'obs' })[location.hash];
 let tab = tabFromHash() || store.get('planets-tab') || 'compass';
 const DIR_SHORT = ['N','NE','E','SE','S','SW','W','NW'];
 const DIR_LONG = ['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
@@ -1190,6 +1496,8 @@ function render() {
   $('locBtn').title = MODE === 'pi' ? 'Location is set in track.py on the Pi' : `${data.location.name} · ${coordText(data.location)} — tap to change`;
   $('cardsTitle').innerHTML = `${data.sky === 'daytime' ? 'Today' : 'Tonight'}'s sky <span>· ${up} up</span>`;
   renderRows(); renderCards(); drawActive(); checkClouds();
+  if (tab === 'obs') renderObs();
+  if (tab === 'status' && subtab === 'events') renderEvents();
   if (tab === 'earth') { if (!earth.centered) { earth.centered = true; earth.lat0 = Math.max(-60, Math.min(60, data.location.lat)); earth.lon0 = data.location.lon; } renderEarthRows(); }
 }
 function showError(msg) {
@@ -1713,12 +2021,14 @@ let outlookBusy = false;
 
 async function fetchForecast(lat, lon) {
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(Number(lat))}&longitude=${encodeURIComponent(Number(lon))}&hourly=cloud_cover&forecast_days=${DAYS + 1}&timeformat=unixtime&timezone=GMT`);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(Number(lat))}&longitude=${encodeURIComponent(Number(lon))}&hourly=cloud_cover,relative_humidity_2m,temperature_2m,dew_point_2m,wind_speed_10m&wind_speed_unit=mph&forecast_days=${DAYS + 1}&timeformat=unixtime&timezone=GMT`);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     const t = j.hourly && j.hourly.time, c = j.hourly && j.hourly.cloud_cover;
     if (!Array.isArray(t) || !Array.isArray(c) || !t.length) throw new Error('no forecast data');
-    return { lat, lon, start: Number(t[0]) * 1000, cover: c.map(v => (v == null ? null : num(v, 0, 100, null))) };
+    const arr = (a, lo, hi) => (Array.isArray(a) ? a.map(v => (v == null ? null : num(v, lo, hi, null))) : []);
+    return { lat, lon, start: Number(t[0]) * 1000, cover: arr(c, 0, 100), hum: arr(j.hourly.relative_humidity_2m, 0, 100),
+             temp: arr(j.hourly.temperature_2m, -90, 60), dew: arr(j.hourly.dew_point_2m, -90, 60), wind: arr(j.hourly.wind_speed_10m, 0, 300) };
   } catch (e) {
     return { lat, lon, error: e.message };
   }
@@ -1930,12 +2240,13 @@ function renderPlan() {
   $('planOverlay').innerHTML = overlay;
 }
 
-let subtab = store.get('planets-subtab') === 'planets' ? 'planets' : store.get('planets-subtab') ? 'tonight' : 'planets';
+let subtab = ['planets', 'tonight', 'events'].includes(store.get('planets-subtab')) ? store.get('planets-subtab') : 'planets';
 function setSubtab(t) {
   subtab = t; store.set('planets-subtab', t);
   $$('.subtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sub === t)));
   $$('.subpanel').forEach(p => p.hidden = p.dataset.panel !== t);
   if (t === 'tonight' && outlook) renderPlan();     // the timeline needs to measure its width while visible
+  if (t === 'events') renderEvents();
 }
 $$('.subtab').forEach(b => b.addEventListener('click', () => setSubtab(b.dataset.sub)));
 setSubtab(subtab);
@@ -2332,6 +2643,7 @@ if (!arIsMobile) {
   $('arStartDesktop').hidden = false;
   const url = location.origin + location.pathname + '#myview';
   $('arPageUrl').textContent = url;
+  $('arQr').innerHTML = QR.svg(url, 'QR code: scan it with your phone to open MyView');
   $('arCopyBtn').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(url); $('arCopyBtn').lastChild.textContent = 'Copied!'; }
     catch (e) { const r = document.createRange(); r.selectNodeContents($('arPageUrl')); getSelection().removeAllRanges(); getSelection().addRange(r); $('arCopyBtn').lastChild.textContent = 'Press Ctrl+C'; }
@@ -2857,6 +3169,349 @@ setZoom(0);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab === 'earth') earthLoop(); });
 
 
+// ================= cosmic events (Sky Status → Events, Observatory → Coming up) =================
+const EV_SHOWERS = [[0, 3, 'Quadrantids', 'Strong but short; look northeast after midnight', 110], [3, 22, 'Lyrids', 'Best before dawn', 18],
+  [4, 6, 'Eta Aquariids', 'Best in the hour before dawn', 50], [7, 12, 'Perseids', 'Best after midnight', 100],
+  [9, 21, 'Orionids', 'Best after midnight', 20], [10, 17, 'Leonids', 'Best before dawn', 15],
+  [11, 14, 'Geminids', 'The best shower of the year', 120], [11, 22, 'Ursids', 'Best before dawn', 10]];
+const EV_ICON = { moon: 'moon', eclipse: 'eclipse', pair: 'stars', shower: 'sparkle', planet: 'orbit', season: 'sun', super: 'moon' };
+let evCache = null;
+function computeEvents(lat, lon, days) {
+  const key = `${lat},${lon},${days},${new Date().toDateString()}`;
+  if (evCache && evCache.key === key) return evCache.list;
+  const obs = new Astronomy.Observer(lat, lon, 0), now = Date.now(), until = now + days * 864e5, out = [];
+  const add = (t, kind, title, detail) => { if (t >= now - 6 * 3600000 && t <= until) out.push({ t, kind, title, detail }); };
+  const up = (body, ms) => altaz(body, new Date(ms), obs).alt > 0;
+  const moonLit = ms => Math.round(Astronomy.Illumination('Moon', new Date(ms)).phase_fraction * 100);
+  // Moon phases
+  try { let q = Astronomy.SearchMoonQuarter(new Date(now));
+    for (let k = 0; k < 6; k++) { const t = q.time.date.getTime();
+      add(t, 'moon', ['New Moon', 'First quarter Moon', 'Full Moon', 'Last quarter Moon'][q.quarter],
+        ['Darkest skies of the month, great for faint targets', 'Half lit, sets around midnight', 'Lit all night, rising at sunset', 'Half lit, rises around midnight'][q.quarter]);
+      q = Astronomy.NextMoonQuarter(q); } } catch (e) {}
+  // supermoon: the Moon's closest point, close to full
+  try { let a = Astronomy.SearchLunarApsis(new Date(now));
+    for (let k = 0; k < 4; k++) { const t = a.time.date.getTime();
+      if (a.kind === 0) { const ph = Astronomy.MoonPhase(new Date(t)), nearFull = Math.abs(ph - 180) < 25;
+        add(t, nearFull ? 'super' : 'moon', nearFull ? 'Supermoon' : 'Moon at its closest', `${Math.round(a.dist_km).toLocaleString()} km away${nearFull ? ', so the full Moon looks a little bigger and brighter' : ''}`); }
+      a = Astronomy.NextLunarApsis(a); } } catch (e) {}
+  // eclipses
+  try { const e = Astronomy.SearchLunarEclipse(new Date(now)), t = e.peak.date.getTime();
+    add(t, 'eclipse', `${e.kind[0].toUpperCase() + e.kind.slice(1)} lunar eclipse`, up('Moon', t) ? `Visible from here: the Moon is up at the peak, ${timeOnly(t)}` : 'Not visible from here: the Moon is below your horizon at the peak'); } catch (e) {}
+  try { const e = Astronomy.SearchLocalSolarEclipse(new Date(now), obs), t = e.peak.time.date.getTime();
+    add(t, 'eclipse', `${e.kind[0].toUpperCase() + e.kind.slice(1)} solar eclipse`, `Visible from here, peaking at ${timeOnly(t)} with ${Math.round(e.obscuration * 100)}% of the Sun covered. Never look at the Sun without eclipse glasses.`); } catch (e) {}
+  // close pairings: the Moon with bright planets, and planets with each other
+  const BR = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+  const sep = (a, b, ms) => { const d = new Date(ms); return Astronomy.AngleBetween(Astronomy.GeoVector(a, d, true), Astronomy.GeoVector(b, d, true)); };
+  const sky = (b, ms) => { try { if (b === 'Moon') return ''; const el = Astronomy.Elongation(b, new Date(ms)); return el.elongation < 15 ? null : el.visibility === 'morning' ? 'before dawn' : 'in the evening'; } catch (e) { return ''; } };
+  const pairs = [...BR.map(p => ['Moon', p, 4, 2 * 3600000]), ...BR.flatMap((a, i) => BR.slice(i + 1).map(b => [a, b, 3, 12 * 3600000]))];
+  for (const [a, b, max, step] of pairs) {
+    let prev = null, prev2 = null;
+    for (let ms = now - step; ms <= until + step; ms += step) {
+      let s; try { s = sep(a, b, ms); } catch (e) { break; }
+      if (prev && prev2 && prev.s < prev2.s && prev.s <= s && prev.s < max) {
+        const when = sky(b, prev.ms), lit = a === 'Moon' ? `, Moon ${moonLit(prev.ms)}% lit` : '';
+        if (when !== null) add(prev.ms, 'pair', `${a} and ${b} close together`, `${prev.s.toFixed(1)}° apart${when ? `, best seen ${when}` : ''}${lit}`);
+      }
+      prev2 = prev; prev = { ms, s };
+    }
+  }
+  // meteor showers
+  const yr = new Date(now).getFullYear();
+  for (const [m, d, name, tip, zhr] of EV_SHOWERS) for (const yy of [yr, yr + 1]) {
+    const t = new Date(yy, m, d, 23).getTime(), lit = moonLit(t);
+    add(t, 'shower', `${name} meteor shower peak`, `Up to about ${zhr} an hour in a dark sky. ${tip}. ${lit > 60 ? `A bright Moon (${lit}% lit) will hide fainter meteors.` : lit < 25 ? 'Little moonlight to get in the way.' : `Moon ${lit}% lit.`}`);
+  }
+  // oppositions, best views of Mercury and Venus, solstices and equinoxes
+  for (const n of ['Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']) { try { add(Astronomy.SearchRelativeLongitude(n, 0, new Date(now)).date.getTime(), 'planet', `${n} at opposition`, 'Closest and brightest of the year, up all night'); } catch (e) {} }
+  for (const n of ['Mercury', 'Venus']) { try { const e = Astronomy.SearchMaxElongation(n, new Date(now));
+    add(e.time.date.getTime(), 'planet', `${n} at its best`, `${Math.round(e.elongation)}° from the Sun, look ${e.visibility === 'morning' ? 'east before sunrise' : 'west after sunset'}`); } catch (e) {} }
+  try { for (const yy of [yr, yr + 1]) { const s = Astronomy.Seasons(yy);
+    [[s.mar_equinox, 'March equinox', 'Day and night about the same length'], [s.jun_solstice, 'June solstice', 'Longest day and shortest night of the year'],
+     [s.sep_equinox, 'September equinox', 'Day and night about the same length'], [s.dec_solstice, 'December solstice', 'Shortest day and longest night of the year']]
+      .forEach(([t, title, detail]) => add(t.date.getTime(), 'season', title, detail)); } } catch (e) {}
+  const list = out.sort((x, y) => x.t - y.t);
+  evCache = { key, list };
+  return list;
+}
+
+function renderEvents() {
+  const box = $('evList');
+  if (!loc || typeof Astronomy === 'undefined') { box.innerHTML = `<p class="ev-empty">${loc ? 'The astronomy library didn’t load. Check your internet connection.' : 'Set your location to see what’s coming up.'}</p>`; return; }
+  let list = [];
+  try { list = computeEvents(loc.lat, loc.lon, 30); } catch (e) { box.innerHTML = `<p class="ev-empty">Couldn’t work out the events: ${esc(e.message)}</p>`; return; }
+  $('subCountEvents').textContent = list.length ? String(list.length) : '';
+  if (!list.length) { box.innerHTML = '<p class="ev-empty">No major events in the next 30 days.</p>'; return; }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  box.innerHTML = list.map(e => {
+    const d = new Date(e.t), dd = new Date(e.t); dd.setHours(0, 0, 0, 0);
+    const inDays = Math.round((dd - today) / 864e5);
+    const rel = inDays <= 0 ? 'Today' : inDays === 1 ? 'Tomorrow' : `In ${inDays} days`;
+    return `<li class="ev ev-${e.kind}">
+      <div class="ev-date" aria-hidden="true"><span>${esc(d.toLocaleDateString([], { month: 'short' }))}</span><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString([], { weekday: 'short' }))}</span></div>
+      <div class="ev-body"><div class="ev-top">${icon(EV_ICON[e.kind] || 'stars')}<h3>${esc(e.title)}</h3></div>
+        <p>${esc(e.detail)}</p>
+        <span class="ev-when"><span class="sr">${esc(d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }))}, </span>${esc(rel)}${e.kind === 'shower' || e.kind === 'season' ? '' : ' · ' + esc(timeOnly(e.t))}</span></div>
+    </li>`;
+  }).join('');
+}
+
+// ================= OBSERVATORY TAB (computers, web version): real positions, twilight, weather and events =================
+const OBS_STEP = 15 * 60000;                                  // slider steps: 15 minutes
+const OBS_R_KM = { Moon: 1737.4, Mercury: 2439.7, Venus: 6051.8, Mars: 3396.2, Jupiter: 71492, Saturn: 60268, Uranus: 25559, Neptune: 24764 };
+const obsWide = matchMedia('(min-width: 1000px)');
+const obsState = (() => {
+  let saved = {};
+  try { saved = JSON.parse(store.get('obs-settings') || '{}') || {}; } catch (e) { saved = {}; }
+  const pick = (v, ok, d) => (ok.includes(v) ? v : d);
+  return { theme: pick(saved.theme, ['standard', 'contrast', 'red'], 'standard'), size: pick(saved.size, ['s', 'm', 'l'], 'm'),
+    utc: saved.utc === true, raDeg: saved.raDeg === true, onlyVisible: saved.onlyVisible === true,
+    sortKey: pick(saved.sortKey, ['name', 'con', 'ra', 'dec', 'alt', 'az', 'mag', 'size', 'illum', 'rise', 'transit', 'set', 'status'], 'alt'),
+    sortDir: saved.sortDir === 1 ? 1 : -1, sel: typeof saved.sel === 'string' ? cleanText(saved.sel, 20) : 'Jupiter',
+    plan: Array.isArray(saved.plan) ? saved.plan.filter(n => typeof n === 'string' && BODIES.some(([b]) => b === n)).slice(0, 8) : [],
+    step: null };
+})();
+let obsNight = null;          // the computed night: { key, start, end, steps, samples, … }
+const obsSave = () => store.set('obs-settings', JSON.stringify({ theme: obsState.theme, size: obsState.size, utc: obsState.utc, raDeg: obsState.raDeg,
+  onlyVisible: obsState.onlyVisible, sortKey: obsState.sortKey, sortDir: obsState.sortDir, sel: obsState.sel, plan: obsState.plan }));
+
+const obsTime = ms => new Date(ms).toLocaleTimeString([], obsState.utc ? { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' } : { hour: 'numeric', minute: '2-digit' }) + (obsState.utc ? ' UTC' : '');
+const obsHour = ms => obsState.utc ? new Date(ms).toLocaleTimeString([], { hour: '2-digit', hour12: false, timeZone: 'UTC' })
+                                   : new Date(ms).toLocaleTimeString([], { hour: 'numeric' }).replace(':00', '');
+const obsDay = ms => new Date(ms).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(obsState.utc ? { timeZone: 'UTC' } : {}) });
+const obsDur = ms => `${Math.floor(ms / 3600000)} h ${Math.round(ms % 3600000 / 60000)} min`;
+const obsAirmass = alt => alt <= 0 ? '—' : (1 / Math.sin((alt + 244 / (165 + 47 * Math.pow(alt, 1.1))) * Math.PI / 180)).toFixed(2);
+const obsRA = h => obsState.raDeg ? `${(h * 15).toFixed(2)}°` : `${Math.floor(h)}h ${String(Math.floor((h % 1) * 60)).padStart(2, '0')}m ${String(Math.round(((h * 60) % 1) * 60) % 60).padStart(2, '0')}s`;
+const obsDec = d => { const a = Math.abs(d), deg = Math.floor(a), m = Math.round((a - deg) * 60); return `${d < 0 ? '−' : '+'}${deg}° ${String(m === 60 ? 0 : m).padStart(2, '0')}′`; };
+const obsAt = t => (t && t.date ? t.date.getTime() : null);
+
+function obsCompute() {
+  if (typeof Astronomy === 'undefined' || !loc) return null;
+  const obs = new Astronomy.Observer(loc.lat, loc.lon, 0), now = Date.now();
+  // tonight: the coming night, or the one we're in
+  const sunNow = altaz('Sun', new Date(now), obs).alt;
+  let sunset = sunNow > -0.833 ? obsAt(Astronomy.SearchRiseSet('Sun', obs, -1, new Date(now), 1.2)) : obsAt(Astronomy.SearchRiseSet('Sun', obs, -1, new Date(now - 864e5), 1.2));
+  if (!sunset) sunset = now;                                           // polar day/night: just start now
+  let sunrise = obsAt(Astronomy.SearchRiseSet('Sun', obs, +1, new Date(sunset), 1.2)) || sunset + 12 * 3600000;
+  const start = Math.floor((sunset - 30 * 60000) / OBS_STEP) * OBS_STEP, end = Math.ceil((sunrise + 30 * 60000) / OBS_STEP) * OBS_STEP;
+  const steps = Math.round((end - start) / OBS_STEP);
+  const tw = alt => ({ eve: obsAt(Astronomy.SearchAltitude('Sun', obs, -1, new Date(sunset - 3600000), 1, alt)), morn: obsAt(Astronomy.SearchAltitude('Sun', obs, +1, new Date(sunset), 1.2, alt)) });
+  const civil = tw(-6), naut = tw(-12), astro = tw(-18);
+  // positions every 15 minutes
+  const names = ['Sun', ...BODIES.map(([n]) => n)], samples = {};
+  for (const n of names) samples[n] = [];
+  for (let i = 0; i <= steps; i++) { const d = new Date(start + i * OBS_STEP); for (const n of names) samples[n].push(altaz(n, d, obs).alt); }
+  // per planet: rise, transit, set and what doesn't change much in one night
+  const bodies = BODIES.map(([name, color]) => {
+    const rise = obsAt(Astronomy.SearchRiseSet(name, obs, +1, new Date(start - 12 * 3600000), 1.5));
+    const riseNext = rise && rise < start - 3600000 ? obsAt(Astronomy.SearchRiseSet(name, obs, +1, new Date(start - 3600000), 1.2)) : null;
+    const set = obsAt(Astronomy.SearchRiseSet(name, obs, -1, new Date(Math.max(start, rise || start)), 1.2));
+    let transit = null, peak = null;
+    try { const h = Astronomy.SearchHourAngle(name, obs, 0, new Date(start - 6 * 3600000)); transit = h.time.date.getTime(); peak = h.hor.altitude;
+      if (transit < start - 3600000) { const h2 = Astronomy.SearchHourAngle(name, obs, 0, new Date(transit + 3600000)); transit = h2.time.date.getTime(); peak = h2.hor.altitude; } } catch (e) { /* leave empty */ }
+    return { name, color, rise: riseNext && Math.abs(riseNext - start) < Math.abs(rise - start) ? riseNext : rise, set, transit, peak };
+  });
+  // the Moon tonight
+  const mid = (start + end) / 2, phase = Astronomy.MoonPhase(new Date(mid)), moonIll = Astronomy.Illumination('Moon', new Date(mid)).phase_fraction;
+  // coming up: the same events as Sky Status → Events, a bit further ahead
+  let upcoming = []; try { upcoming = computeEvents(loc.lat, loc.lon, 60).slice(0, 8); } catch (e) {}
+  return { key: `${loc.lat},${loc.lon},${start}`, obs, start, end, steps, sunset, sunrise, civil, naut, astro, samples, bodies, phase, moonIll, events: upcoming };
+}
+
+function obsEnsure() {
+  if (!loc || typeof Astronomy === 'undefined') return false;
+  const now = Date.now();
+  if (!obsNight || obsNight.lat !== loc.lat || obsNight.lon !== loc.lon || now > obsNight.end) {
+    obsNight = obsCompute();
+    if (!obsNight) return false;
+    obsNight.lat = loc.lat; obsNight.lon = loc.lon;
+    obsState.step = now >= obsNight.start && now <= obsNight.end ? Math.round((now - obsNight.start) / OBS_STEP) : 0;
+  }
+  if (!forecast || forecast.lat !== loc.lat || forecast.lon !== loc.lon) { if (!outlookBusy) computeOutlook().then(() => { if (tab === 'obs') renderObs(); }); }
+  return true;
+}
+
+function obsWeather(ms) {                                     // the hour's forecast, or nulls
+  if (!forecast || forecast.error) return {};
+  const i = Math.floor((ms - forecast.start) / 3600000);
+  const g = a => (Array.isArray(a) && i >= 0 && i < a.length ? a[i] : null);
+  return { cloud: g(forecast.cover), hum: g(forecast.hum), temp: g(forecast.temp), dew: g(forecast.dew), wind: g(forecast.wind) };
+}
+
+function renderObs() {
+  const view = $('viewObs');
+  view.dataset.theme = obsState.theme; view.dataset.size = obsState.size;
+  $$('[data-obs-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.obsTheme === obsState.theme)));
+  $$('[data-obs-size]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.obsSize === obsState.size)));
+  $$('[data-obs-utc]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.obsUtc === '1') === obsState.utc)));
+  $('obsVisBtn').setAttribute('aria-pressed', String(obsState.onlyVisible));
+  $('obsRaBtn').textContent = obsState.raDeg ? 'RA in hours' : 'RA in degrees';
+  if (!obsEnsure()) { $('obsDateLine').textContent = loc ? 'The astronomy library didn’t load. Check your internet connection.' : 'Set your location to see tonight’s sky.'; return; }
+  const N = obsNight, obs = N.obs, step = Math.max(0, Math.min(N.steps, obsState.step || 0)), T = N.start + step * OBS_STEP, when = new Date(T);
+  const idx = ms => Math.max(0, Math.min(N.steps, Math.round((ms - N.start) / OBS_STEP)));
+  const sunAt = ms => N.samples.Sun[idx(ms)];
+  $('obsPlace').textContent = loc.name.split(',')[0];
+  $('obsDateLine').textContent = `${coordText(loc)} · night of ${obsDay(N.sunset)} → ${obsDay(N.sunrise)}`;
+  const slider = $('obsTime'); slider.max = String(N.steps); slider.value = String(step);
+  $('obsTimeLabel').textContent = obsTime(T); slider.setAttribute('aria-valuetext', obsTime(T));
+  const ticks = []; for (let k = 0; k <= 4; k++) ticks.push(`<span>${esc(obsHour(N.start + (N.end - N.start) * k / 4))}</span>`);
+  $('obsTicks').innerHTML = ticks.join('');
+
+  // ---- tonight at a glance ----
+  const wx = ms => obsWeather(ms);
+  let best = null, run = null;
+  for (let i = 0; i <= N.steps; i++) {
+    const ms = N.start + i * OBS_STEP, c = wx(ms).cloud;
+    const good = N.samples.Sun[i] <= -18 && N.samples.Moon[i] <= 0 && (c == null || c < 30);
+    if (good) { if (!run) run = { a: ms }; run.b = ms; } else if (run) { if (!best || run.b - run.a > best.b - best.a) best = run; run = null; }
+  }
+  if (run && (!best || run.b - run.a > best.b - best.a)) best = run;
+  $('obsBest').textContent = best && best.b > best.a ? `${obsTime(best.a)} – ${obsTime(best.b + OBS_STEP)}` : 'No ideal window';
+  $('obsBestWhy').textContent = best && best.b > best.a ? 'Fully dark, Moon down, clouds under 30%' : 'Tonight the Moon, twilight or clouds get in the way the whole time';
+  $('obsDark').textContent = N.astro.eve && N.astro.morn ? `${obsTime(N.astro.eve)} – ${obsTime(N.astro.morn)}` : 'Not fully dark';
+  $('obsDarkLen').textContent = N.astro.eve && N.astro.morn ? `${obsDur(N.astro.morn - N.astro.eve)} of full dark` : 'The Sun stays less than 18° below the horizon';
+  const ph = N.phase, phaseName = ph < 10 || ph > 350 ? 'New Moon' : ph < 80 ? 'Waxing crescent' : ph < 100 ? 'First quarter' : ph < 170 ? 'Waxing gibbous' : ph < 190 ? 'Full Moon' : ph < 260 ? 'Waning gibbous' : ph < 280 ? 'Last quarter' : 'Waning crescent';
+  const mb = N.bodies.find(b => b.name === 'Moon'), lit = Math.round(N.moonIll * 100);
+  $('obsMoonPhase').textContent = `${phaseName} · ${lit}% lit`;
+  const mt = [mb.rise && mb.rise < N.end ? `rises ${obsTime(mb.rise)}` : null, mb.set && mb.set < N.end ? `sets ${obsTime(mb.set)}` : null].filter(Boolean).join(' · ');
+  $('obsMoonTimes').textContent = mt ? mt[0].toUpperCase() + mt.slice(1) : (N.samples.Moon[0] > 0 ? 'Up all night' : 'Down all night');
+  const k = Math.cos(ph * Math.PI / 180), waxing = ph < 180;          // terminator ellipse for the phase picture
+  $('obsMoonPic').setAttribute('aria-label', `Moon ${lit} percent lit, ${waxing ? 'waxing' : 'waning'}`);
+  $('obsMoonPic').innerHTML = `<circle cx="23" cy="23" r="20" fill="var(--o-panel2)" stroke="var(--o-mute)"></circle>
+    <path d="M23 3 A20 20 0 0 ${waxing ? 1 : 0} 23 43 A${Math.abs(20 * k).toFixed(2)} 20 0 0 ${(waxing ? k > 0 : k < 0) ? 1 : 0} 23 3 Z" fill="var(--o-text)"></path>`;
+  const twi = [['Sunset · sunrise', N.sunset, N.sunrise], ['Civil', N.civil.eve, N.civil.morn], ['Nautical', N.naut.eve, N.naut.morn], ['Astronomical', N.astro.eve, N.astro.morn]];
+  $('obsTwilight').innerHTML = twi.map(([l, a, b]) => `<dt>${esc(l)}</dt><dd class="mono">${a ? esc(obsTime(a)) : '—'}</dd><dd class="mono obs-sub">${b ? esc(obsTime(b)) : '—'}</dd>`).join('');
+
+  // ---- conditions, hour by hour ----
+  const heat = x => `rgba(var(--o-heat),${(0.08 + 0.5 * Math.max(0, Math.min(1, x))).toFixed(2)})`;
+  const hours = []; for (let ms = Math.ceil(N.start / 3600000) * 3600000; ms <= N.end; ms += 3600000) hours.push(ms);
+  const nowHour = Math.floor(T / 3600000) * 3600000;
+  const skyWord = ms => { const a = sunAt(ms); return a > -0.833 ? 'Day' : a > -18 ? 'Twil.' : 'Dark'; };
+  const hasWx = forecast && !forecast.error;
+  const rows = [['Sky', ms => { const w = skyWord(ms); return [w, w === 'Dark' ? 0.85 : w === 'Twil.' ? 0.3 : 0]; }]];
+  if (hasWx) rows.push(
+    ['Cloud cover', ms => { const c = wx(ms).cloud; return c == null ? ['—', 0] : [`${Math.round(c)}%`, (100 - c) / 100]; }],
+    ['Humidity', ms => { const h = wx(ms).hum; return h == null ? ['—', 0] : [`${Math.round(h)}%`, (100 - h) / 60]; }],
+    ['Dew risk', ms => { const w = wx(ms); if (w.temp == null || w.dew == null) return ['—', 0]; const s = w.temp - w.dew; return s <= 2 ? ['High', 0, true] : s <= 4 ? ['Some', 0.35] : ['Low', 0.8]; }],
+    ['Wind', ms => { const v = wx(ms).wind; return v == null ? ['—', 0] : [`${Math.round(v)} mph`, 1 - v / 25]; }]);
+  rows.push(['Moon altitude', ms => { const a = N.samples.Moon[idx(ms)]; return [a > 0 ? `${Math.round(a)}°` : '—', a > 0 ? 0.05 : 0.7]; }]);
+  $('obsCond').innerHTML = `<thead><tr><th scope="col">Hour</th>${hours.map(ms => `<th scope="col" class="mono${ms === nowHour ? ' now' : ''}">${esc(obsHour(ms))}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(([label, f]) => `<tr><th scope="row">${esc(label)}</th>${hours.map(ms => { const [txt, g, warn] = f(ms); return `<td class="mono${warn ? ' warn' : ''}" style="background:${heat(g)}">${esc(txt)}${warn ? ' !' : ''}</td>`; }).join('')}</tr>`).join('') +
+    `</tbody>` + (hasWx ? '' : `<caption class="obs-sub" style="caption-side:bottom;text-align:left;padding-top:8px">The weather forecast isn’t available right now, so only darkness and the Moon are shown.</caption>`);
+
+  // ---- the planet table ----
+  const cloudNow = wx(T).cloud, sunNow = sunAt(T);
+  const rowsData = N.bodies.map(b => {
+    const eq = Astronomy.Equator(b.name, when, obs, true, true), hor = Astronomy.Horizon(when, obs, eq.ra, eq.dec, 'normal');
+    let mag = null, illum = null; try { const il = Astronomy.Illumination(b.name, when); mag = il.mag; illum = il.phase_fraction * 100; } catch (e) {}
+    let con = ''; try { con = Astronomy.Constellation(eq.ra, eq.dec).symbol; } catch (e) {}
+    const km = eq.dist * 149597870.7, arcsec = 2 * Math.atan(OBS_R_KM[b.name] / km) * 206264.8;
+    let elong = null, side = ''; try { const e = Astronomy.Elongation(b.name, when); elong = e.elongation; side = e.visibility === 'morning' ? 'W' : 'E'; } catch (e) { try { elong = Astronomy.AngleFromSun(b.name, when); } catch (e2) {} }
+    const alt = hor.altitude, vis = alt >= MIN_ALT && (b.name === 'Moon' || sunNow <= DARK_SUN) && (cloudNow == null || cloudNow < 50);
+    const why = vis ? 'Visible' : alt <= 0 ? 'Below horizon' : alt < MIN_ALT ? 'Too low' : sunNow > DARK_SUN ? 'Sky too bright' : 'Cloudy';
+    return { ...b, ra: eq.ra, dec: eq.dec, alt, az: hor.azimuth, mag, illum, con, arcsec, elong, side, vis, why, km };
+  });
+  const val = { name: r => r.name, con: r => r.con, ra: r => r.ra, dec: r => r.dec, alt: r => r.alt, az: r => r.az, mag: r => r.mag ?? 99, size: r => r.arcsec, illum: r => r.illum ?? 0,
+    rise: r => r.rise ?? Infinity, transit: r => r.transit ?? Infinity, set: r => r.set ?? Infinity, status: r => (r.vis ? 2 : r.alt > 0 ? 1 : 0) * 1000 + r.alt };
+  const COLS = [['name', 'Planet', 'l'], ['con', 'Const.', 'l'], ['ra', 'RA', 'r'], ['dec', 'Dec', 'r'], ['alt', 'Alt', 'r'], ['az', 'Az', 'r'], ['mag', 'Mag', 'r'], ['size', 'Size', 'r'],
+    ['illum', 'Illum.', 'r'], ['rise', 'Rise', 'r'], ['transit', 'Transit', 'r'], ['set', 'Set', 'r'], ['status', 'Status', 'l']];
+  $('obsHead').innerHTML = COLS.map(([key, label, al]) => { const on = key === obsState.sortKey;
+    return `<th scope="col" class="${al}" aria-sort="${on ? (obsState.sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button data-obs-sort="${key}">${esc(label)}${on ? (obsState.sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`; }).join('');
+  const f = val[obsState.sortKey] || val.alt;
+  const shown = rowsData.filter(r => !obsState.onlyVisible || r.vis).sort((a, b) => { const x = f(a), y = f(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * obsState.sortDir; });
+  const sizeText = r => r.name === 'Moon' ? `${(r.arcsec / 60).toFixed(1)}′` : `${r.arcsec.toFixed(1)}″`;
+  const tOr = ms => (ms == null ? '—' : obsTime(ms));
+  const stCls = r => (r.vis ? 'st-good' : r.alt > 0 ? 'st-warn' : 'st-off'), stIcon = r => (r.vis ? '●' : r.alt > 0 ? '◐' : '○');
+  $('obsBody').innerHTML = shown.map(r => `<tr class="${r.name === obsState.sel ? 'on' : ''}">
+    <th scope="row"><button data-obs-sel="${esc(r.name)}" aria-pressed="${r.name === obsState.sel}"><span class="dot" style="background:${safeColor(r.color)}"></span>${esc(r.name)}</button></th>
+    <td class="l m">${esc(r.con)}</td><td class="r mono">${esc(obsRA(r.ra))}</td><td class="r mono">${esc(obsDec(r.dec))}</td>
+    <td class="r mono b">${r.alt > 0 ? r.alt.toFixed(1) + '°' : '—'}</td><td class="r mono">${r.alt > 0 ? `${Math.round(r.az)}° ${DIR_SHORT[dirIdx(r.az)]}` : '—'}</td>
+    <td class="r mono">${r.mag == null ? '—' : r.mag.toFixed(1)}</td><td class="r mono">${esc(sizeText(r))}</td><td class="r mono">${r.illum == null ? '—' : Math.round(r.illum) + '%'}</td>
+    <td class="r mono m">${esc(tOr(r.rise))}</td><td class="r mono">${esc(tOr(r.transit))}</td><td class="r mono m">${esc(tOr(r.set))}</td>
+    <td class="l ${stCls(r)}">${stIcon(r)} ${esc(r.why)}</td></tr>`).join('');
+  $('obsEmpty').hidden = shown.length > 0;
+
+  // ---- the selected planet ----
+  const s = rowsData.find(r => r.name === obsState.sel) || rowsData.find(r => r.name === 'Jupiter');
+  const moonR = rowsData.find(r => r.name === 'Moon');
+  $('obsSelName').textContent = s.name;
+  $('obsSelStatus').className = `obs-status ${stCls(s)}`; $('obsSelStatus').textContent = `${stIcon(s)} ${s.why}`;
+  const inPlan = obsState.plan.includes(s.name);
+  $('obsPlanBtn').setAttribute('aria-pressed', String(inPlan)); $('obsPlanBtn').textContent = inPlan ? '✓ In tonight’s plan' : '+ Add to plan';
+  let bestT = null, bestA = -99;
+  for (let i = 0; i <= N.steps; i++) { const ms = N.start + i * OBS_STEP, a = N.samples[s.name][i], c = wx(ms).cloud;
+    if (a >= MIN_ALT && (s.name === 'Moon' || N.samples.Sun[i] <= DARK_SUN) && (c == null || c < 50) && a > bestA) { bestA = a; bestT = ms; } }
+  const sep = s.name === 'Moon' ? null : Math.acos(Math.max(-1, Math.min(1, Math.sin(s.dec * Math.PI / 180) * Math.sin(moonR.dec * Math.PI / 180) +
+    Math.cos(s.dec * Math.PI / 180) * Math.cos(moonR.dec * Math.PI / 180) * Math.cos((s.ra - moonR.ra) * 15 * Math.PI / 180)))) * 180 / Math.PI;
+  const light = km => { const sec = km / 299792.458; return sec < 60 ? `${sec.toFixed(1)} s` : sec < 3600 ? `${Math.round(sec / 60)} min` : `${Math.floor(sec / 3600)} h ${Math.round(sec % 3600 / 60)} min`; };
+  const facts = [
+    ['Altitude · azimuth', s.alt > 0 ? `${s.alt.toFixed(1)}° · ${Math.round(s.az)}°` : 'below horizon'], ['Airmass', obsAirmass(s.alt)],
+    ['RA · Dec', `${obsRA(s.ra)} · ${obsDec(s.dec)}`], ['Magnitude · size', `${s.mag == null ? '—' : s.mag.toFixed(1)} · ${sizeText(s)}`],
+    ['Transit', s.transit ? `${obsTime(s.transit)} · ${Math.round(s.peak)}°` : '—'], ['Best time tonight', bestT ? obsTime(bestT) : 'not tonight'],
+    ['From the Sun', s.elong == null ? '—' : `${Math.round(s.elong)}°${s.side ? ' ' + s.side : ''}`], ['From the Moon', sep == null ? '—' : `${Math.round(sep)}°`],
+    ['Distance', s.km < 1e6 ? `${Math.round(s.km).toLocaleString()} km` : s.km < 1e9 ? `${(s.km / 1e6).toFixed(0)} million km` : `${(s.km / 1e9).toFixed(2)} billion km`], ['Light takes', light(s.km)],
+  ];
+  $('obsFacts').innerHTML = facts.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd class="mono">${esc(v)}</dd></div>`).join('');
+  const X = i => 30 + i / N.steps * 300, Y = a => 140 - Math.max(-2, a) / 90 * 130;
+  const path = arr => 'M' + arr.map((a, i) => `${X(i).toFixed(1)},${Y(a).toFixed(1)}`).join(' L');
+  let shadeSvg = '', a0 = null;
+  N.samples.Sun.forEach((a, i) => { const tw = a > -18; if (tw && a0 === null) a0 = i; if ((!tw || i === N.steps) && a0 !== null) { const e = tw ? i : i;
+    shadeSvg += `<rect x="${X(a0).toFixed(1)}" y="10" width="${(X(e) - X(a0)).toFixed(1)}" height="130" fill="rgba(var(--o-heat),${N.samples.Sun[a0] > -0.833 ? '.22' : '.12'})"></rect>`; a0 = null; } });
+  let tickSvg = ''; for (let k2 = 0; k2 <= 4; k2++) { const i = Math.round(N.steps * k2 / 4); tickSvg += `<text x="${X(i).toFixed(1)}" y="160" font-size="10" text-anchor="${k2 === 0 ? 'start' : k2 === 4 ? 'end' : 'middle'}" fill="var(--o-mute)">${esc(obsHour(N.start + i * OBS_STEP))}</text>`; }
+  const ai = idx(T);
+  $('obsChart').setAttribute('aria-label', `${s.name} altitude through tonight: ${s.alt > 0 ? Math.round(s.alt) + ' degrees at ' + obsTime(T) : 'below the horizon at ' + obsTime(T)}${s.transit ? ', highest ' + Math.round(s.peak) + ' degrees at ' + obsTime(s.transit) : ''}.`);
+  $('obsChart').innerHTML = shadeSvg +
+    `<line x1="30" y1="140" x2="330" y2="140" stroke="var(--o-mute)"></line><line x1="30" y1="96.7" x2="330" y2="96.7" stroke="var(--o-line)" stroke-dasharray="3 4"></line><line x1="30" y1="53.3" x2="330" y2="53.3" stroke="var(--o-line)" stroke-dasharray="3 4"></line>
+     <text x="24" y="144" text-anchor="end" font-size="10" fill="var(--o-mute)">0°</text><text x="24" y="100" text-anchor="end" font-size="10" fill="var(--o-mute)">30°</text><text x="24" y="57" text-anchor="end" font-size="10" fill="var(--o-mute)">60°</text><text x="24" y="14" text-anchor="end" font-size="10" fill="var(--o-mute)">90°</text>
+     <text x="336" y="100" font-size="10" fill="var(--o-mute)">2.0</text><text x="336" y="57" font-size="10" fill="var(--o-mute)">1.15</text><text x="336" y="14" font-size="10" fill="var(--o-mute)">1.0</text>` +
+    (s.name === 'Moon' ? '' : `<path d="${path(N.samples.Moon)}" fill="none" stroke="var(--o-mute)" stroke-width="1.5" stroke-dasharray="4 4"></path>`) +
+    `<path d="${path(N.samples[s.name])}" fill="none" stroke="var(--o-accent)" stroke-width="3"></path>
+     <line x1="${X(ai).toFixed(1)}" y1="10" x2="${X(ai).toFixed(1)}" y2="140" stroke="var(--o-text)" stroke-width="1.5"></line>
+     <circle cx="${X(ai).toFixed(1)}" cy="${Y(N.samples[s.name][ai]).toFixed(1)}" r="5" fill="var(--o-accent)" stroke="var(--o-bg)" stroke-width="2"></circle>` + tickSvg;
+
+  // ---- plan ----
+  const plan = obsState.plan.map(n => rowsData.find(r => r.name === n)).filter(Boolean).sort((a, b) => (a.transit ?? Infinity) - (b.transit ?? Infinity));
+  $('obsPlan').innerHTML = plan.map(p => { return `<li><span class="t mono">${esc(p.transit ? obsTime(p.transit) : '—')}</span><span class="n"><b>${esc(p.name)}</b> <span class="obs-sub">· highest ${p.peak != null ? Math.round(p.peak) + '°' : '—'} · magnitude ${p.mag == null ? '—' : p.mag.toFixed(1)}</span></span>
+      <button data-obs-unplan="${esc(p.name)}" aria-label="Remove ${esc(p.name)} from the plan"><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join('');
+  $('obsPlanEmpty').hidden = plan.length > 0;
+  obsNight.plan = plan;
+
+  // ---- coming up ----
+  $('obsEvents').innerHTML = N.events.map(e => `<li><span class="d mono">${esc(new Date(e.t).toLocaleDateString([], { month: 'short', day: 'numeric' }))}</span><span><b>${esc(e.title)}</b><br><span class="obs-sub">${esc(e.detail)}</span></span></li>`).join('') ||
+    '<li><span></span><span class="obs-sub">Nothing found.</span></li>';
+}
+
+// controls
+$('obsTime').addEventListener('input', e => { obsState.step = Number(e.target.value) || 0; renderObs(); });
+$('viewObs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.obsTheme) obsState.theme = b.dataset.obsTheme;
+  else if (b.dataset.obsSize) obsState.size = b.dataset.obsSize;
+  else if (b.dataset.obsUtc) obsState.utc = b.dataset.obsUtc === '1';
+  else if (b.dataset.obsSort) { const k = b.dataset.obsSort; obsState.sortDir = k === obsState.sortKey ? -obsState.sortDir : (['name', 'con', 'mag', 'rise', 'transit', 'set'].includes(k) ? 1 : -1); obsState.sortKey = k; }
+  else if (b.dataset.obsSel) obsState.sel = b.dataset.obsSel;
+  else if (b.dataset.obsUnplan) obsState.plan = obsState.plan.filter(n => n !== b.dataset.obsUnplan);
+  else if (b.id === 'obsVisBtn') obsState.onlyVisible = !obsState.onlyVisible;
+  else if (b.id === 'obsRaBtn') obsState.raDeg = !obsState.raDeg;
+  else if (b.id === 'obsPlanBtn') { const n = obsState.sel; obsState.plan = obsState.plan.includes(n) ? obsState.plan.filter(x => x !== n) : [...obsState.plan, n]; }
+  else if (b.id === 'obsExport') { obsExport(); return; }
+  else return;
+  obsSave(); renderObs();
+  if (b.dataset.obsSort) { const again = document.querySelector(`[data-obs-sort="${b.dataset.obsSort}"]`); if (again) again.focus(); }
+  if (b.dataset.obsSel) { const again = document.querySelector(`[data-obs-sel="${CSS.escape(b.dataset.obsSel)}"]`); if (again) again.focus(); }
+});
+function obsExport() {
+  if (!obsNight || !obsNight.plan) return;
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = [['Object', 'Transit', 'Highest (deg)', 'RA', 'Dec', 'Magnitude'].map(q).join(',')].concat(obsNight.plan.map(p =>
+    [p.name, p.transit ? obsTime(p.transit) : '', p.peak != null ? Math.round(p.peak) : '', obsRA(p.ra), obsDec(p.dec), p.mag == null ? '' : p.mag.toFixed(1)].map(q).join(',')));
+  const url = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'overhead-plan.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+(() => { const n = $('obsNotes'); n.value = store.get('obs-notes') || ''; n.addEventListener('input', () => store.set('obs-notes', n.value.slice(0, 5000))); })();
+obsWide.addEventListener('change', () => { if (!obsWide.matches && tab === 'obs') setTab('compass'); });
+
 // ================= tabs, toggles, sizing =================
 function resize() {
   dpr = window.devicePixelRatio || 1;
@@ -2872,12 +3527,15 @@ function resize() {
 }
 function drawActive() { if (tab === 'compass') drawDial(); else if (tab === 'pano') drawPano(); else if (tab === 'earth') drawGlobe(); }
 function setTab(t) {
-  if ((t === 'status' || t === 'myview') && MODE !== 'pages') t = 'compass';   // web version only
-  if (!['compass', 'pano', 'earth', 'status', 'myview'].includes(t)) t = 'compass';
+  if ((t === 'status' || t === 'myview' || t === 'obs') && MODE !== 'pages') t = 'compass';   // web version only
+  if (t === 'obs' && !obsWide.matches) t = 'compass';                                            // computers only
+  if (!['compass', 'pano', 'earth', 'status', 'myview', 'obs'].includes(t)) t = 'compass';
   if (tab === 'myview' && t !== 'myview' && ar.running) stopMyView();         // camera off when you leave
   tab = t; store.set('planets-tab', t);
-  $('pageTitle').textContent = { compass: 'Compass', pano: 'Panoramic', earth: 'Earth', status: 'Sky Status', myview: 'MyView' }[t];
-  history.replaceState(null, '', { pano: '#panoramic', compass: '#compass', earth: '#earth', status: '#status', myview: '#myview' }[t]);
+  $('pageTitle').textContent = { compass: 'Compass', pano: 'Panoramic', earth: 'Earth', status: 'Sky Status', myview: 'MyView', obs: 'Observatory' }[t];
+  history.replaceState(null, '', { pano: '#panoramic', compass: '#compass', earth: '#earth', status: '#status', myview: '#myview', obs: '#observatory' }[t]);
+  $('tabObs').setAttribute('aria-selected', String(t === 'obs'));
+  $('viewObs').hidden = t !== 'obs';
   $('tabCompass').setAttribute('aria-selected', String(t === 'compass'));
   $('tabPano').setAttribute('aria-selected', String(t === 'pano'));
   $('tabStatus').setAttribute('aria-selected', String(t === 'status'));
@@ -2890,6 +3548,8 @@ function setTab(t) {
   $('viewMyView').hidden = t !== 'myview';
   if (t === 'myview') { arResize(); if (ar.running) { arRenderChips(); arLoop(); } }
   if (t === 'status') { if (outlookStale()) computeOutlook(); else renderOutlook(); }
+  if (t === 'obs') renderObs();
+  if (t === 'status' && subtab === 'events') renderEvents();
   if (t === 'pano' && selected && !compassOn && data) { const p = data.planets.find(q => q.name === selected); if (p && p.up) viewAz = p.az; }
   resize(); updateFacing();
   if (t === 'earth') { if (data && !earth.centered) { earth.centered = true; earth.lat0 = Math.max(-60, Math.min(60, data.location.lat)); earth.lon0 = data.location.lon; } renderEarthRows(); earthLoop(); }
@@ -2899,7 +3559,8 @@ $('tabPano').addEventListener('click', () => setTab('pano'));
 $('tabEarth').addEventListener('click', () => setTab('earth'));
 $('tabStatus').addEventListener('click', () => setTab('status'));
 $('tabMyView').addEventListener('click', () => setTab('myview'));
-if (MODE === 'pages') { $('tabStatus').hidden = false; $('tabMyView').hidden = false; }
+$('tabObs').addEventListener('click', () => setTab('obs'));
+if (MODE === 'pages') { $('tabStatus').hidden = false; $('tabMyView').hidden = false; $('tabObs').hidden = false; }
 document.addEventListener('visibilitychange', () => { if (document.hidden && ar.running) stopMyView(); });   // camera off in the background
 window.addEventListener('hashchange', () => setTab(tabFromHash() || 'compass'));
 
@@ -2953,8 +3614,8 @@ $$('[data-live]').forEach(b => b.addEventListener('click', () => $('compassBtn')
 new MutationObserver(syncLiveTips).observe($('compassBtn'), { attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
 syncLiveTips();
 
-// keyboard shortcuts (computers): 1-5 switch views in sidebar order, N night vision, H below horizon
-const SIDE_ORDER = [['tabCompass', 'compass'], ['tabPano', 'pano'], ['tabEarth', 'earth'], ['tabStatus', 'status'], ['tabMyView', 'myview']];
+// keyboard shortcuts (computers): 1-6 switch views in sidebar order, N night vision, H below horizon
+const SIDE_ORDER = [['tabCompass', 'compass'], ['tabPano', 'pano'], ['tabEarth', 'earth'], ['tabStatus', 'status'], ['tabObs', 'obs'], ['tabMyView', 'myview']];
 function numberTabs() {
   let k = 0;
   for (const [id] of SIDE_ORDER) { const b = $(id); if (b.hidden) delete b.dataset.key; else b.dataset.key = String(++k); }
