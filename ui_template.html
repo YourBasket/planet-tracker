@@ -155,6 +155,101 @@
   .ol-strip .hr.now { outline: 2px solid var(--gold); outline-offset: 1px; }
   .ol-strip-axis { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; margin-top: 6px; color: var(--faint); font-size: .7rem; }
   .ol-strip-axis span { white-space: nowrap; }
+
+  /* ---- The Planets ---- */
+  .pl-lineup { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 12px minmax(0, 1fr); align-items: end; gap: 4px;
+    padding: 18px 14px 14px 64px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    background:
+      radial-gradient(circle at -40px 58%, rgba(255,196,96,.95) 0 34px, rgba(255,170,70,.35) 46px, rgba(255,150,60,.08) 110px, transparent 190px),
+      repeating-radial-gradient(circle at -40px 58%, transparent 0 86px, rgba(255,255,255,.055) 87px 88px, transparent 89px 150px),
+      var(--panel); }
+  .pl-lineup .pl-gap { align-self: stretch; border-left: 1px dashed var(--line); margin: 6px 0 6px 5px; }
+  .pl-item { --c: #fff; display: grid; justify-items: center; gap: 4px; padding: 8px 2px 10px; border-radius: 14px; background: none; border: 1px solid transparent;
+    color: var(--ink); cursor: pointer; font: inherit; min-width: 0; transition: background .2s, border-color .2s, transform .2s; }
+  .pl-item:hover { background: rgba(255,255,255,.04); }
+  .pl-item[aria-selected="true"] { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); }
+  .pl-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .pl-orb { display: grid; place-items: center; width: 100%; aspect-ratio: 1; max-width: 76px; }
+  .pl-orb svg { width: 100%; height: 100%; overflow: visible; transition: transform .25s; }
+  .pl-item.up .pl-orb svg { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--c) 70%, transparent)); }
+  .pl-item:not(.up) .pl-orb svg { opacity: .55; }
+  .pl-item[aria-selected="true"] .pl-orb svg { transform: scale(1.1); opacity: 1; }
+  .pl-nm { font-size: .82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .pl-when { font-size: .68rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; white-space: nowrap; letter-spacing: .02em; }
+  .pl-when.ok { background: rgba(122,216,150,.16); color: #8be0a4; }
+  .pl-when.soon { background: rgba(242,196,109,.15); color: var(--gold); }
+  .pl-when.none { background: rgba(255,255,255,.06); color: var(--mute); }
+
+  .pl-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  .pl-spot, .pl-cal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+  .pl-spot { --c: #fff; position: relative; overflow: hidden; display: grid; gap: 16px; }
+  .pl-spot::before { content: ""; position: absolute; right: -90px; top: -90px; width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%); pointer-events: none; }
+  .pl-hero { position: relative; display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+  .pl-hero .pl-big-orb svg { width: 112px; height: 112px; overflow: visible; animation: plFloat 6s ease-in-out infinite; }
+  .pl-hero .pl-big-orb.up svg { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--c) 65%, transparent)); }
+  @keyframes plFloat { 50% { transform: translateY(-4px) rotate(2deg); } }
+  .pl-hero h3 { font-size: 1.7rem; margin: 0 0 6px; letter-spacing: -.01em; }
+  .pl-kind { color: var(--mute); font-size: .82rem; margin-top: 6px; }
+  .pl-say { position: relative; display: grid; gap: 8px; }
+  .pl-say .big { font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+  .pl-say .ph { color: var(--gold); font-size: .85rem; font-weight: 600; }
+  .pl-say .line { color: var(--mute); font-size: .9rem; line-height: 1.4; display: flex; gap: 8px; align-items: flex-start; }
+  .pl-say .line svg.i { width: 16px; height: 16px; margin-top: 1px; color: var(--faint); flex: none; }
+  .pl-lower { position: relative; display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
+  .pl-dial { display: grid; justify-items: center; gap: 4px; }
+  .pl-dial svg { width: 132px; height: 132px; }
+  .pl-dial .k { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+  .pl-dial .cap b { color: var(--ink); font-weight: 600; }
+  .pl-fact:last-child:nth-child(odd) { grid-column: span 2; }
+  .pl-dial .cap { font-size: .72rem; color: var(--mute); text-align: center; line-height: 1.3; }
+  .pl-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pl-fact { background: rgba(255,255,255,.035); border-radius: 12px; padding: 9px 11px; min-width: 0; }
+  .pl-fact .k { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+  .pl-fact .v { font-size: .95rem; font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+  .pl-fact .s { font-size: .74rem; color: var(--mute); margin-top: 1px; }
+
+  .pl-cal-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; }
+  .pl-cal-head h3 { margin: 0; font-size: 1rem; }
+  .pl-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .72rem; color: var(--mute); }
+  .pl-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .pl-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .pl-legend .lg-a { background: rgba(242,196,109,.35); }
+  .pl-legend .lg-b { background: rgba(242,196,109,.95); }
+  .pl-legend .lg-c { background: repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 2px, rgba(255,255,255,.05) 2px 5px); }
+  .pl-cal-grid { display: grid; grid-template-columns: 84px repeat(30, minmax(0, 1fr)); gap: 3px 2px; align-items: center; }
+  .pl-cal-grid .dl { grid-column: span 7; font-size: .68rem; color: var(--faint); border-left: 1px solid var(--line); padding-left: 4px; white-space: nowrap; overflow: hidden; }
+  .pl-cal-grid .dl.short { grid-column: span 2; }
+  .pl-row-l { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; background: none; border: 0; color: var(--ink); padding: 2px 0; cursor: pointer; font-family: inherit; text-align: left; min-width: 0; }
+  .pl-row-l svg { width: 18px; height: 18px; flex: none; overflow: visible; }
+  .pl-row-l.sel { color: var(--gold); }
+  .pl-cell { height: 22px; border-radius: 4px; border: 0; padding: 0; background: rgba(255,255,255,.035); cursor: pointer; min-width: 0; position: relative; }
+  .pl-cell.cloudy { background: repeating-linear-gradient(135deg, rgba(255,255,255,.2) 0 2px, rgba(255,255,255,.04) 2px 5px); }
+  .pl-cell.today::after { content: ""; position: absolute; inset: -3px -1px; border: 1px solid rgba(242,196,109,.6); border-radius: 6px; pointer-events: none; }
+  .pl-cell.picked { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+  .pl-cell:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; z-index: 1; }
+  .pl-row-sel { box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .pl-cal-note { margin: 12px 0 0; font-size: .85rem; color: var(--mute); min-height: 1.3em; }
+  .pl-loading { padding: 30px 10px; text-align: center; color: var(--mute); display: flex; gap: 8px; justify-content: center; align-items: center; grid-column: 1 / -1; }
+  @media (min-width: 1000px) {
+    .pl-main { grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); align-items: start; }
+  }
+  @media (max-width: 760px) {
+    .pl-lineup { grid-template-columns: repeat(7, 76px) 10px 76px; overflow-x: auto; scroll-snap-type: x proximity; padding-left: 54px; scrollbar-width: none; }
+    .pl-lineup::-webkit-scrollbar { display: none; }
+    .pl-item { scroll-snap-align: center; }
+    .pl-hero { grid-template-columns: 92px 1fr; }
+    .pl-hero .pl-big-orb svg { width: 92px; height: 92px; }
+    .pl-hero h3 { font-size: 1.45rem; }
+    .pl-lower { grid-template-columns: 1fr; justify-items: stretch; }
+    .pl-cal { padding: 14px 12px; }
+    .pl-cal-grid { grid-template-columns: 72px repeat(30, minmax(0, 1fr)); gap: 3px 1px; }
+    .pl-cal-grid .pl-row-l span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pl-row-l { font-size: .72rem; gap: 4px; }
+    .pl-row-l svg { width: 14px; height: 14px; }
+    .pl-cell { height: 20px; border-radius: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pl-hero .pl-big-orb svg { animation: none; } }
   .ol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
   .scard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 10px; }
   .scard.ok { border-color: rgba(122,216,150,.45); }
@@ -864,7 +959,21 @@
 
     <!-- Planets: one card per planet -->
     <section class="subpanel" data-panel="planets">
-      <div class="ol-grid" id="olGrid"></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <radialGradient id="orbShade" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>
+      </defs></svg>
+      <div class="pl-lineup" id="plLineup" role="listbox" aria-label="Pick a planet" aria-orientation="horizontal"></div>
+      <div class="pl-main">
+        <article class="pl-spot" id="plSpot" aria-live="polite"></article>
+        <section class="pl-cal" aria-labelledby="plCalTitle">
+          <div class="pl-cal-head">
+            <h3 id="plCalTitle">Next 30 nights</h3>
+            <div class="pl-legend"><span><i class="lg-a"></i>Up after dark</span><span><i class="lg-b"></i>Up all night</span><span><i class="lg-c"></i>Clouds forecast</span></div>
+          </div>
+          <div class="pl-cal-grid" id="plCal"></div>
+          <p class="pl-cal-note" id="plCalNote">Tap a night to see the details.</p>
+        </section>
+      </div>
     </section>
 
     <!-- Tonight: conditions, best hour, planner, clouds -->
@@ -2081,8 +2190,9 @@ async function computeOutlook() {
     }
     results.push(res);
   }
+  let cal = null; try { cal = await computeCalendar(l); } catch (e) { cal = null; }
   if (loc && loc.lat === l.lat && loc.lon === l.lon) {
-    outlook = { at: Date.now(), lat: l.lat, lon: l.lon, results, check, sunNow: check('Sun', now) };
+    outlook = { at: Date.now(), lat: l.lat, lon: l.lon, results, check, sunNow: check('Sun', now), cal };
     outlook.plan = planTonight(check, now);
   }
   outlookBusy = false;
@@ -2108,6 +2218,36 @@ function nextDarkView(check, name, from) {
     }
   }
   return null;
+}
+
+// ---------- the 30-night calendar ----------
+// For each planet and night: hours it's up (5°+) in a dark sky; within the cloud forecast, how many of those are clear too.
+const CAL_NIGHTS = 30, CAL_STEP = 30 * 60000;
+async function computeCalendar(l) {
+  const obs = new Astronomy.Observer(l.lat, l.lon, 0);
+  const b = new Date(); if (b.getHours() < 6) b.setDate(b.getDate() - 1); b.setHours(12, 0, 0, 0);    // nights run noon → noon
+  const base = b.getTime(), nights = [];
+  for (let n = 0; n < CAL_NIGHTS; n++) {
+    const d = new Date(base); d.setDate(d.getDate() + n);                    // setDate keeps noon right across clock changes
+    const start = d.getTime(), dark = [];
+    for (let s = 0; s < 48; s++) { const ms = start + s * CAL_STEP + CAL_STEP / 2; if (altaz('Sun', new Date(ms), obs).alt <= DARK_SUN) dark.push(ms); }
+    nights.push({ start, dark });
+  }
+  const rows = {};
+  for (const [name] of BODIES) {
+    await new Promise(r => setTimeout(r));
+    rows[name] = nights.map(nt => {
+      let up = 0, clear = 0, known = true, first = null;
+      for (const ms of nt.dark) {
+        if (altaz(name, new Date(ms), obs).alt < MIN_ALT) continue;
+        up++; if (first == null) first = ms - CAL_STEP / 2;
+        const c = cloudAt(ms);
+        if (c == null) known = false; else if (c < MAX_CLOUD) clear++;
+      }
+      return { h: up / 2, clear: clear / 2, known: up > 0 && known, first, darkH: nt.dark.length / 2 };
+    });
+  }
+  return { base, nights: nights.map(n => n.start), rows };
 }
 
 // ---------- tonight's planner + best time ----------
@@ -2294,7 +2434,9 @@ function renderOutlookLoading() {
   if (outlook) return;
   $('olTitle').textContent = 'Checking the sky…';
   $('olSub').textContent = 'Working out when each planet is next visible from your location.';
-  $('olGrid').innerHTML = `<div class="ol-loading">${icon('clock')} Looking ahead 7 days…</div>`;
+  $('plLineup').innerHTML = '';
+  $('plSpot').innerHTML = `<div class="pl-loading">${icon('clock')} Working out when each planet is next visible…</div>`;
+  $('plCal').innerHTML = '';
 }
 function renderOutlook() {
   if (MODE !== 'pages' || !outlook) return;
@@ -2332,44 +2474,209 @@ function renderOutlook() {
   const best = outlook.plan && outlook.plan.best;
   $('subCountTonight').textContent = best ? timeOnly(outlook.plan.slots[best.i]) : '';
 
-  // planet cards
-  const ORDER = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Moon'];   // from the Sun outward, then the Moon
-  const order = ORDER.map(n => res.find(r => r.name === n)).filter(Boolean);
-  const dateText = ms => { const d = new Date(ms), sameYear = d.getFullYear() === new Date().getFullYear();
-    return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) }); };
-  $('olGrid').innerHTML = order.map(r => {
-    const p = { name: r.name, color: r.color };
-    const ph = r.name === 'Moon' && data && typeof data.moon_phase === 'number' ? (m => `<div class="ph">${m.name} · ${m.lit}% lit</div>`)(moonInfo(data.moon_phase)) : '';
-    let badge, big, lines = [];
-    if (r.window && r.window.nowVisible) {
-      badge = '<span class="badge ok">Visible now</span>';
-      big = `Look ${esc(placeText(r.now.alt, r.now.az))}`;
-      lines.push(`${icon('clock')}${r.window.end ? `Until ${esc(timeOnly(r.window.end))}, then ${esc(endWords(r.window.endReason))}${r.window.back ? ` · back ${esc(whenText(r.window.back).replace(/^./, c => c.toLowerCase()))}` : ''}` : 'Visible for the rest of the week'}`);
-    } else if (r.window) {
-      badge = `<span class="badge soon">Next visible</span>`;
-      big = esc(whenText(r.window.start));
-      const len = r.window.end ? ` for ${durText(r.window.end - r.window.start)}` : '';
-      lines.push(`${icon('sunrise')}${esc(DIR_LONG[dirIdx(r.window.startAz)])}, ${esc(heightWords(r.window.startAlt))}${esc(len)}`);
-    } else if (r.later && r.later.thisWeek) {
-      badge = '<span class="badge none">Hidden by clouds</span>';
-      big = 'Clouds block it all week';
-      lines.push(`${icon('stars')}Up after dark from ${esc(whenText(r.later.start).replace(/^(Today|Tonight|Tomorrow)/, w => w.toLowerCase()))}, ${esc(DIR_LONG[dirIdx(r.later.az)])}, if the sky clears`);
-    } else if (r.later) {
-      const days = Math.round((r.later.start - now) / 864e5);
-      badge = `<span class="badge none">In ${days < 60 ? days + ' days' : Math.round(days / 30.4) + ' months'}</span>`;
-      big = `Back ${esc(dateText(r.later.start))}`;
-      lines.push(`${icon('sunrise')}${r.later.part ? esc(r.later.part[0].toUpperCase() + r.later.part.slice(1)) + ', ' : ''}${esc(DIR_LONG[dirIdx(r.later.az)])}, ${esc(heightWords(r.later.alt))} · weather permitting`);
-      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason === 'it’s daytime' || r.now.reason === 'the sky is still too bright' ? 'too close to the Sun to see' : r.now.reason)}`);
-    } else {
-      badge = '<span class="badge none">Not for a while</span>';
-      big = 'Not visible from here in the next year';
-      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);
-    }
-    return `<article class="scard ${r.window && r.window.nowVisible ? 'ok' : ''}">
-      <div class="scard-top">${planetIcon(p)}<div><div class="nm">${esc(r.name)}</div>${badge}</div></div>
-      ${ph}<div class="big">${big}</div>${lines.map(l => `<div class="line">${l}</div>`).join('')}</article>`;
-  }).join('');
+  renderPlanets();
 }
+
+// ================= THE PLANETS (Sky Status) =================
+const PL_ORDER = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Moon'];   // from the Sun outward, then the Moon
+const PL_KIND = { Mercury: 'Closest to the Sun · rocky', Venus: 'Brightest planet · rocky', Mars: 'The red planet · rocky', Jupiter: 'Largest planet · gas giant',
+  Saturn: 'Ringed gas giant', Uranus: 'Ice giant · on its side', Neptune: 'Farthest planet · ice giant', Moon: 'Earth’s moon' };
+let plSel = store.get('planets-spot'), plCell = null;
+const plDate = ms => { const d = new Date(ms), sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) }); };
+const lowerDay = s => s.replace(/^(Today|Tonight|Tomorrow)/, w => w.toLowerCase());
+
+function plOrb(name, color, uid) {
+  const R = { Moon: 31, Mercury: 18, Venus: 27, Mars: 23, Jupiter: 37, Saturn: 25, Uranus: 25, Neptune: 25 }[name] || 24, c = color;
+  const chord = (dy, w, op, col = '#000') => { const h = Math.sqrt(Math.max(0, R * R - dy * dy)); return `<path d="M${50 - h} ${50 + dy}H${50 + h}" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}"/>`; };
+  let back = '', feat = '', front = '';
+  if (name === 'Moon') {
+    const ph = data && typeof data.moon_phase === 'number' ? data.moon_phase : 180, d = moonLitPath(50, 50, R, ph);
+    const lit = d === 'full' ? `<circle cx="50" cy="50" r="${R}" fill="${c}"/>` : d ? `<path d="${d}" fill="${c}"/>` : '';
+    const flip = south() ? ' transform="translate(100 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><circle cx="50" cy="50" r="${R}" fill="#26252c"/>${lit}<circle cx="42" cy="44" r="5" fill="#000" opacity=".08"/><circle cx="58" cy="60" r="7" fill="#000" opacity=".07"/></g><circle cx="50" cy="50" r="${R}" fill="url(#orbShade)" opacity=".7"/></svg>`;
+  }
+  if (name === 'Jupiter') feat = chord(-14, 4, .16) + chord(-4, 5, .2) + chord(7, 4, .14) + chord(18, 3, .12) + `<ellipse cx="60" cy="58" rx="5" ry="3" fill="#b5532f" opacity=".7"/>`;
+  if (name === 'Saturn') {
+    feat = chord(-8, 3, .12) + chord(5, 3, .1);
+    back = `<g transform="rotate(-16 50 50)"><path d="M3 50A47 13 0 0 1 97 50" fill="none" stroke="${c}" stroke-width="5" opacity=".85"/><path d="M10 50A40 10 0 0 1 90 50" fill="none" stroke="${c}" stroke-width="2" opacity=".45"/></g>`;
+    front = `<g transform="rotate(-16 50 50)"><path d="M3 50A47 13 0 0 0 97 50" fill="none" stroke="${c}" stroke-width="5"/><path d="M10 50A40 10 0 0 0 90 50" fill="none" stroke="${c}" stroke-width="2" opacity=".6"/></g>`;
+  }
+  if (name === 'Mars') feat = `<circle cx="42" cy="42" r="5" fill="#000" opacity=".14"/><circle cx="58" cy="57" r="4" fill="#000" opacity=".12"/><path d="M41 ${50 - R + 3}h18" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>`;
+  if (name === 'Venus') feat = chord(-6, 6, .18, '#fff') + chord(8, 4, .1, '#fff');
+  if (name === 'Uranus') feat = `<path d="M50 ${50 - R - 8}V${50 + R + 8}" stroke="${c}" stroke-width="2" opacity=".55"/>`;
+  if (name === 'Neptune') feat = chord(-5, 3, .22, '#fff') + `<ellipse cx="44" cy="56" rx="4" ry="2.4" fill="#1d2b7a" opacity=".5"/>`;
+  if (name === 'Mercury') feat = `<circle cx="45" cy="46" r="3" fill="#000" opacity=".15"/><circle cx="55" cy="55" r="2.4" fill="#000" opacity=".12"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${back}<circle cx="50" cy="50" r="${R}" fill="${c}"/>${feat}<circle cx="50" cy="50" r="${R}" fill="url(#orbShade)"/>${front}</svg>`;
+}
+
+// everything the page says about one planet's next view
+function plStatus(r) {
+  const now = Date.now(), s = { lines: [], look: null };
+  if (r.window && r.window.nowVisible) {
+    Object.assign(s, { cls: 'ok', short: 'Up now', badge: '<span class="badge ok">Visible now</span>', big: `Look ${esc(placeText(r.now.alt, r.now.az))}` });
+    s.lines.push(`${icon('clock')}${r.window.end ? `Until ${esc(timeOnly(r.window.end))}, then ${esc(endWords(r.window.endReason))}${r.window.back ? ` · back ${esc(lowerDay(whenText(r.window.back)))}` : ''}` : 'Visible for the rest of the week'}`);
+    s.look = { alt: r.now.alt, az: r.now.az, when: 'Right now' };
+  } else if (r.window) {
+    const d = new Date(r.window.start), days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+    const hr = d.toLocaleTimeString([], { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined });
+    Object.assign(s, { cls: 'soon', short: days === 0 ? hr : days === 1 ? 'Tmrw ' + hr.replace(/:\d\d/, '') : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + hr.replace(/:\d\d/, ''),
+      badge: '<span class="badge soon">Next visible</span>', big: esc(whenText(r.window.start)) });
+    s.lines.push(`${icon('sunrise')}Appears ${esc(DIR_LONG[dirIdx(r.window.startAz)])}, ${esc(heightWords(r.window.startAlt))}${r.window.end ? ` for ${esc(durText(r.window.end - r.window.start))}` : ''}`);
+    s.lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);
+    s.look = { alt: r.window.startAlt, az: r.window.startAz, when: whenText(r.window.start) };
+  } else if (r.later && r.later.thisWeek) {
+    Object.assign(s, { cls: 'none', short: 'Cloudy', badge: '<span class="badge none">Hidden by clouds</span>', big: 'Clouds block it all week' });
+    s.lines.push(`${icon('stars')}Up after dark from ${esc(lowerDay(whenText(r.later.start)))}, ${esc(DIR_LONG[dirIdx(r.later.az)])}, if the sky clears`);
+    s.look = { alt: r.later.alt, az: r.later.az, when: whenText(r.later.start) };
+  } else if (r.later) {
+    const days = Math.round((r.later.start - now) / 864e5);
+    Object.assign(s, { cls: 'none', short: new Date(r.later.start).toLocaleDateString([], { month: 'short', day: 'numeric' }),
+      badge: `<span class="badge none">In ${days < 60 ? days + ' days' : Math.round(days / 30.4) + ' months'}</span>`, big: `Back ${esc(plDate(r.later.start))}` });
+    s.lines.push(`${icon('sunrise')}${r.later.part ? esc(r.later.part[0].toUpperCase() + r.later.part.slice(1)) + ', ' : ''}${esc(DIR_LONG[dirIdx(r.later.az)])}, ${esc(heightWords(r.later.alt))} · weather permitting`);
+    s.lines.push(`${icon('clock')}Right now: ${esc(/daytime|too bright/.test(r.now.reason) ? 'too close to the Sun to see' : r.now.reason)}`);
+    s.look = { alt: r.later.alt, az: r.later.az, when: plDate(r.later.start) };
+  } else {
+    Object.assign(s, { cls: 'none', short: '—', badge: '<span class="badge none">Not for a while</span>', big: 'Not visible from here in the next year' });
+    s.lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);
+  }
+  return s;
+}
+
+// a little sky map: the middle is straight up, the edge is the horizon
+function plDial(look, color) {
+  const R = 54, ring = (a) => `<circle cx="66" cy="66" r="${R * (90 - a) / 90}" fill="none" stroke="currentColor" stroke-opacity="${a ? .12 : .3}"/>`;
+  let dot = '';
+  if (look) {
+    const rr = R * (90 - Math.max(0, Math.min(90, look.alt))) / 90, a = look.az * Math.PI / 180;
+    const x = 66 + rr * Math.sin(a), y = 66 - rr * Math.cos(a);
+    dot = `<line x1="66" y1="66" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-opacity=".45" stroke-dasharray="2 3"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${color}" opacity=".22"><animate attributeName="r" values="7;12;7" dur="2.4s" repeatCount="indefinite"/></circle>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${color}"/>`;
+  }
+  const lab = (txt, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="currentColor" fill-opacity=".55">${txt}</text>`;
+  return `<svg viewBox="0 0 132 132" role="img" aria-label="${look ? esc(`Where to look: ${DIR_LONG[dirIdx(look.az)]}, ${Math.round(look.alt)} degrees up`) : 'No view to show'}">
+    <circle cx="66" cy="66" r="${R}" fill="rgba(255,255,255,.03)"/>${ring(0)}${ring(30)}${ring(60)}
+    <path d="M66 ${66 - R}V${66 + R}M${66 - R} 66H${66 + R}" stroke="currentColor" stroke-opacity=".08"/>
+    ${lab('N', 66, 5)}${lab('S', 66, 127)}${lab('E', 127, 66)}${lab('W', 5, 66)}${dot}</svg>`;
+}
+
+function plFacts(name) {
+  if (typeof Astronomy === 'undefined' || !loc) return '';
+  const obs = new Astronomy.Observer(loc.lat, loc.lon, 0), now = new Date(), f = [];
+  const tm = ms => ms == null ? '—' : whenText(ms);
+  let rise = null, set = null;
+  try { rise = obsAt(Astronomy.SearchRiseSet(name, obs, +1, now, 1.5)); } catch (e) {}
+  try { set = obsAt(Astronomy.SearchRiseSet(name, obs, -1, now, 1.5)); } catch (e) {}
+  f.push(['Next rise', tm(rise), rise ? DIR_LONG[dirIdx(altaz(name, new Date(rise), obs).az)] : '']);
+  f.push(['Next set', tm(set), set ? DIR_LONG[dirIdx(altaz(name, new Date(set), obs).az)] : '']);
+  let mag = null, frac = null; try { const il = Astronomy.Illumination(name, now); mag = il.mag; frac = il.phase_fraction; } catch (e) {}
+  if (mag != null) f.push(['Brightness', `mag ${mag.toFixed(1)}`, mag < -3 ? 'Brilliant, easy to spot' : mag < 0 ? 'Very bright' : mag < 2.5 ? 'Easy to see' : mag < 6 ? 'Faint, needs a dark sky' : 'Needs binoculars or a telescope']);
+  let dist = null, con = ''; try { const eq = Astronomy.Equator(name, now, obs, true, true); dist = eq.dist; const cs = Astronomy.Constellation(eq.ra, eq.dec); con = cs.name || cs.symbol || ''; } catch (e) {}
+  if (dist != null) {
+    const km = dist * 149597870.7, light = km / 299792.458;
+    f.push(['Distance', name === 'Moon' ? `${Math.round(km).toLocaleString()} km` : `${dist.toFixed(2)} AU`,
+      name === 'Moon' ? `Light takes ${light.toFixed(1)} s` : `${(km / 1e6).toLocaleString(undefined, { maximumFractionDigits: 0 })} million km · light takes ${light < 3600 ? Math.round(light / 60) + ' min' : (light / 3600).toFixed(1) + ' h'}`]);
+  }
+  if (con) f.push(['In front of', con, 'Constellation']);
+  if (frac != null && name !== 'Moon' && ['Mercury', 'Venus'].includes(name)) f.push(['Phase', `${Math.round(frac * 100)}% lit`, 'Seen through a telescope']);
+  return f.map(([k, v, s]) => `<div class="pl-fact"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${s ? `<div class="s">${esc(s)}</div>` : ''}</div>`).join('');
+}
+
+function renderPlanets() {
+  if (!outlook) return;
+  const res = PL_ORDER.map(n => outlook.results.find(r => r.name === n)).filter(Boolean);
+  if (!res.find(r => r.name === plSel)) {
+    const up = res.find(r => r.window && r.window.nowVisible);
+    const soon = res.filter(r => r.window).sort((a, b) => a.window.start - b.window.start)[0];
+    plSel = (up || soon || res[0]).name;
+  }
+  const st = Object.fromEntries(res.map(r => [r.name, plStatus(r)]));
+
+  // the lineup
+  $('plLineup').innerHTML = res.map(r => {
+    const s = st[r.name], on = r.name === plSel, up = r.window && r.window.nowVisible;
+    return `${r.name === 'Moon' ? '<span class="pl-gap" aria-hidden="true"></span>' : ''}<button type="button" class="pl-item${up ? ' up' : ''}" role="option" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-pl="${esc(r.name)}" style="--c:${r.color}"
+      aria-label="${esc(`${r.name}: ${s.short === 'Up now' ? 'visible now' : 'next visible ' + s.short}`)}"><span class="pl-orb">${plOrb(r.name, r.color)}</span><span class="pl-nm">${esc(r.name)}</span><span class="pl-when ${s.cls}">${esc(s.short)}</span></button>`;
+  }).join('');
+
+  { // keep the picked planet in view when the lineup scrolls sideways (phones)
+    const lu = $('plLineup'), it = lu.querySelector('[aria-selected="true"]');
+    if (it && lu.scrollWidth > lu.clientWidth + 2) {
+      const left = it.offsetLeft - (lu.clientWidth - it.offsetWidth) / 2;
+      if (it.offsetLeft < lu.scrollLeft || it.offsetLeft + it.offsetWidth > lu.scrollLeft + lu.clientWidth) lu.scrollLeft = Math.max(0, left);
+    }
+  }
+  // the spotlight
+  const r = res.find(x => x.name === plSel), s = st[r.name], up = r.window && r.window.nowVisible;
+  const ph = r.name === 'Moon' && data && typeof data.moon_phase === 'number' ? (m => `<div class="ph">${m.name} · ${m.lit}% lit</div>`)(moonInfo(data.moon_phase)) : '';
+  const spot = $('plSpot'); spot.style.setProperty('--c', r.color);
+  spot.innerHTML = `<div class="pl-hero"><div class="pl-big-orb${up ? ' up' : ''}">${plOrb(r.name, r.color)}</div>
+      <div><h3>${esc(r.name)}</h3>${s.badge}<div class="pl-kind">${esc(PL_KIND[r.name] || '')}</div></div></div>
+    <div class="pl-say">${ph}<div class="big">${s.big}</div>${s.lines.map(l => `<div class="line">${l}</div>`).join('')}</div>
+    <div class="pl-lower"><div class="pl-dial"><div class="k">Where to look</div>${plDial(s.look, r.color)}<div class="cap">${s.look ? `<b>${esc(s.look.when)}</b><br>Middle = straight up` : 'Nothing to point at yet'}</div></div>
+      <div class="pl-facts">${plFacts(r.name)}</div></div>`;
+
+  renderPlCal();
+}
+
+function plCellText(name, n) {
+  const cal = outlook.cal, c = cal.rows[name][n], night = new Date(cal.nights[n]);
+  const day = night.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  if (!c.h) return `${name} · night of ${day}: not up after dark.`;
+  let t = `${name} · night of ${day}: up ${c.h >= c.darkH ? 'all night' : c.h + ' h after dark'}, from ${timeOnly(c.first)}`;
+  if (c.known) t += c.clear === 0 ? ' — but clouds are forecast the whole time.' : c.clear < c.h ? ` — about ${c.clear} h of it clear.` : ' — clear skies forecast.';
+  else t += '.';
+  return t;
+}
+function renderPlCal() {
+  const cal = outlook.cal, g = $('plCal');
+  if (!cal) { g.innerHTML = ''; $('plCalNote').textContent = 'The calendar couldn’t be worked out.'; return; }
+  const nowMs = Date.now();
+  const todayN = cal.nights.findIndex((s, i) => nowMs >= s && nowMs < (cal.nights[i + 1] || s + 864e5));
+  let html = '<span></span>';
+  for (let n = 0; n < CAL_NIGHTS; n += 7) {
+    const d = new Date(cal.nights[n]);
+    if (CAL_NIGHTS - n < 7) { html += `<span class="dl short"></span>`; continue; }
+    html += `<span class="dl">${n === 0 && todayN === 0 ? 'Tonight' : esc(d.toLocaleDateString([], { month: 'short', day: 'numeric' }))}</span>`;
+  }
+  for (const name of PL_ORDER) {
+    const row = cal.rows[name]; if (!row) continue;
+    const color = (BODIES.find(b => b[0] === name) || [])[1] || '#fff';
+    html += `<button type="button" class="pl-row-l${name === plSel ? ' sel' : ''}" data-pl="${esc(name)}">${plOrb(name, color)}<span>${esc(name)}</span></button>`;
+    row.forEach((c, n) => {
+      const eff = c.known ? c.clear : c.h, cloudy = c.known && c.h > 0 && c.clear === 0;
+      const a = eff > 0 ? (0.25 + 0.75 * Math.min(1, eff / Math.max(6, c.darkH))).toFixed(2) : 0;
+      const bg = cloudy ? '' : eff > 0 ? ` style="background:color-mix(in srgb, ${color} ${Math.round(a * 100)}%, transparent)"` : '';
+      const picked = plCell && plCell.name === name && plCell.n === n;
+      html += `<button type="button" class="pl-cell${cloudy ? ' cloudy' : ''}${n === todayN ? ' today' : ''}${picked ? ' picked' : ''}" data-pl="${esc(name)}" data-n="${n}"${bg} aria-label="${esc(plCellText(name, n))}"></button>`;
+    });
+  }
+  g.innerHTML = html;
+  $('plCalNote').textContent = plCell && cal.rows[plCell.name] ? plCellText(plCell.name, plCell.n) : 'Brighter squares mean more hours up after dark. Tap a night to see the details.';
+}
+
+function plPick(name) {
+  plSel = name; store.set('planets-spot', name); renderPlanets();
+  const b = document.querySelector(`#plLineup [data-pl="${CSS.escape(name)}"]`);
+  if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+}
+$('plLineup').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (b) plPick(b.dataset.pl); });
+$('plLineup').addEventListener('keydown', e => {
+  const i = PL_ORDER.indexOf(plSel); let j = null;
+  if (e.key === 'ArrowRight') j = Math.min(PL_ORDER.length - 1, i + 1);
+  if (e.key === 'ArrowLeft') j = Math.max(0, i - 1);
+  if (e.key === 'Home') j = 0; if (e.key === 'End') j = PL_ORDER.length - 1;
+  if (j != null) { e.preventDefault(); e.stopPropagation(); plPick(PL_ORDER[j]); }
+});
+$('plCal').addEventListener('click', e => {
+  const b = e.target.closest('[data-pl]'); if (!b) return;
+  if (b.dataset.n != null) plCell = { name: b.dataset.pl, n: +b.dataset.n };
+  if (b.dataset.pl !== plSel) { plSel = b.dataset.pl; store.set('planets-spot', plSel); renderPlanets(); }
+  else renderPlCal();
+  const again = b.dataset.n != null ? document.querySelector(`#plCal [data-pl="${CSS.escape(b.dataset.pl)}"][data-n="${b.dataset.n}"]`) : null;
+  if (again) again.focus({ preventScroll: true });
+});
 function findNextDark() {                 // null when it's already dark
   if (!outlook || outlook.sunNow.alt <= DARK_SUN) return null;
   const now = Math.floor(Date.now() / 60000) * 60000;
