@@ -59,10 +59,11 @@ The camera picture never leaves your phone: nothing is recorded or uploaded, and
 
 **Sky Status**
 Tells you when planets are actually visible, using position, darkness and the cloud forecast. It has three sections:
-- **Now:** a card for each planet:
+- **The Planets:** a card for every planet (Mercury out to Neptune, then the Moon) saying when you'll next see it:
   - **Visible now** (where to look, until when, and why it ends, e.g. "then clouds roll in · back tonight at 11:00 PM")
   - **Next visible** ("Tomorrow at 4:40 PM", where it appears and for how long)
-  - **Not this week**
+  - **Hidden by clouds** (it's up after dark this week, but the forecast is too cloudy; shows when to try if the sky clears)
+  - **In N days / months** (too close to the Sun for now; shows the date it's back in a dark sky, morning or evening, and where)
 - **Tonight:**
   - current conditions (dark sky or twilight, cloud cover now, when it gets dark)
   - **Best time tonight:** the hour with the most planets visible, and which ones

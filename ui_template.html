@@ -851,7 +851,7 @@
     </section>
 
     <nav class="subtabs" role="tablist" aria-label="Sky Status sections">
-      <button class="subtab" role="tab" data-sub="planets" aria-selected="true"><span data-icon="orbit"></span>Now<span class="count" id="subCountPlanets"></span></button>
+      <button class="subtab" role="tab" data-sub="planets" aria-selected="true"><span data-icon="orbit"></span>The Planets<span class="count" id="subCountPlanets"></span></button>
       <button class="subtab" role="tab" data-sub="tonight" aria-selected="false"><span data-icon="stars"></span>Tonight<span class="count" id="subCountTonight"></span></button>
       <button class="subtab" role="tab" data-sub="events" aria-selected="false"><span data-icon="calendar"></span>Events<span class="count" id="subCountEvents"></span></button>
     </nav>
@@ -2074,6 +2074,11 @@ async function computeOutlook() {
         }
       }
     }
+    if (!res.window) {                              // nothing this week: find the next dark-sky chance, weather aside
+      await new Promise(r => setTimeout(r));
+      res.later = nextDarkView(check, name, now);
+      if (res.later) res.later.thisWeek = res.later.start <= end;   // then it's clouds that are in the way
+    }
     results.push(res);
   }
   if (loc && loc.lat === l.lat && loc.lon === l.lon) {
@@ -2083,6 +2088,28 @@ async function computeOutlook() {
   outlookBusy = false;
   renderOutlook();
 }
+// the next time a planet is up in a dark sky, ignoring clouds; looks up to ~14 months ahead.
+// Days when it's too close to the Sun are skipped quickly using its angle from the Sun.
+function nextDarkView(check, name, from) {
+  const near = { Mercury: 12, Venus: 10, Moon: 0 }[name] ?? 15;       // degrees from the Sun it needs to clear
+  const step = 30 * 60000, darkOk = c => c.alt >= MIN_ALT && (name === 'Moon' || c.sun <= DARK_SUN);
+  let tried = 0;
+  for (let d = 0; d < 430 && tried < 40; d++) {
+    const day = from + d * 864e5;
+    if (near) { let el = 180; try { el = Astronomy.AngleFromSun(name, new Date(day)); } catch (e) {} if (el < near) continue; }
+    tried++;
+    for (let ms = day; ms < day + 864e5; ms += step) {
+      if (!darkOk(check(name, ms))) continue;
+      let a = ms - step, b = ms;                                          // narrow to ~10 minutes
+      while (b - a > 10 * 60000) { const m = Math.round((a + b) / 2 / 60000) * 60000; if (darkOk(check(name, m))) b = m; else a = m; }
+      const c = check(name, b), sunAz = check('Sun', b).az;
+      const morning = ((sunAz - 0 + 360) % 360) < 180;                    // Sun in the east side = before dawn
+      return { start: b, alt: c.alt, az: c.az, part: name === 'Moon' ? null : morning ? 'before dawn' : 'in the evening' };
+    }
+  }
+  return null;
+}
+
 // ---------- tonight's planner + best time ----------
 const PLAN_STEP = 10 * 60000;        // 10-minute slots
 const BEST_LEN = 6;                  // best window = 6 slots = 1 hour
@@ -2306,7 +2333,10 @@ function renderOutlook() {
   $('subCountTonight').textContent = best ? timeOnly(outlook.plan.slots[best.i]) : '';
 
   // planet cards
-  const order = [...visible, ...upcoming, ...res.filter(r => !r.window)];
+  const ORDER = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Moon'];   // from the Sun outward, then the Moon
+  const order = ORDER.map(n => res.find(r => r.name === n)).filter(Boolean);
+  const dateText = ms => { const d = new Date(ms), sameYear = d.getFullYear() === new Date().getFullYear();
+    return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) }); };
   $('olGrid').innerHTML = order.map(r => {
     const p = { name: r.name, color: r.color };
     const ph = r.name === 'Moon' && data && typeof data.moon_phase === 'number' ? (m => `<div class="ph">${m.name} · ${m.lit}% lit</div>`)(moonInfo(data.moon_phase)) : '';
@@ -2320,10 +2350,20 @@ function renderOutlook() {
       big = esc(whenText(r.window.start));
       const len = r.window.end ? ` for ${durText(r.window.end - r.window.start)}` : '';
       lines.push(`${icon('sunrise')}${esc(DIR_LONG[dirIdx(r.window.startAz)])}, ${esc(heightWords(r.window.startAlt))}${esc(len)}`);
+    } else if (r.later && r.later.thisWeek) {
+      badge = '<span class="badge none">Hidden by clouds</span>';
+      big = 'Clouds block it all week';
+      lines.push(`${icon('stars')}Up after dark from ${esc(whenText(r.later.start).replace(/^(Today|Tonight|Tomorrow)/, w => w.toLowerCase()))}, ${esc(DIR_LONG[dirIdx(r.later.az)])}, if the sky clears`);
+    } else if (r.later) {
+      const days = Math.round((r.later.start - now) / 864e5);
+      badge = `<span class="badge none">In ${days < 60 ? days + ' days' : Math.round(days / 30.4) + ' months'}</span>`;
+      big = `Back ${esc(dateText(r.later.start))}`;
+      lines.push(`${icon('sunrise')}${r.later.part ? esc(r.later.part[0].toUpperCase() + r.later.part.slice(1)) + ', ' : ''}${esc(DIR_LONG[dirIdx(r.later.az)])}, ${esc(heightWords(r.later.alt))} · weather permitting`);
+      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason === 'it’s daytime' || r.now.reason === 'the sky is still too bright' ? 'too close to the Sun to see' : r.now.reason)}`);
     } else {
-      badge = '<span class="badge none">Not this week</span>';
-      big = 'Not visible in the next 7 days';
-      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);   // the only clue for these
+      badge = '<span class="badge none">Not for a while</span>';
+      big = 'Not visible from here in the next year';
+      lines.push(`${icon('clock')}Right now: ${esc(r.now.reason)}`);
     }
     return `<article class="scard ${r.window && r.window.nowVisible ? 'ok' : ''}">
       <div class="scard-top">${planetIcon(p)}<div><div class="nm">${esc(r.name)}</div>${badge}</div></div>

@@ -1,5 +1,5 @@
-// sw.js - keeps a copy of Overhead on the phone (built by build_ui.py, version 51b4545e0fd9)
-const CACHE = 'planets-51b4545e0fd9';
+// sw.js - keeps a copy of Overhead on the phone (built by build_ui.py, version 69c4f4f8a7b9)
+const CACHE = 'planets-69c4f4f8a7b9';
 const LIB = 'https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js';
 const SHELL = ['./', './index.html', './updates.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
                './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
